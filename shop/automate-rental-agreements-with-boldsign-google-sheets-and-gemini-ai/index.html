@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automate rental agreements with BoldSign, Google Sheets &amp; Gemini AI | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>Automate rental agreements with BoldSign, Google Sheets &amp; Gemini AI</h1>
+    <a class="cta" href="https://n8n.io/workflows/10772/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/10772.jpg" alt="Workflow diagram: Automate rental agreements with BoldSign, Google Sheets &amp; Gemini AI"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>November 12, 2025</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>Document Extraction</li><li>AI Chatbot</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>Real Estate</li></ul></section>
+  </aside>
+  <article class="desc">
+<p>Complete Video Documentation: [<a href="https://youtu.be/O-bKlX3G7_4](" target="_blank" rel="noopener noreferrer">https://youtu.be/O-bKlX3G7_4](</a><code>https://youtu.be/O-bKlX3G7_4</code>)</p>
+<h3>Explanation WITH clean Video timestamps:</h3>
+<ul>
+<li><strong>Prerequisites</strong>: You need a rental agreement document, a BoldSign account (which has a free tier for testing) [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=44" target="_blank" rel="noopener noreferrer">00:44</a>], a Google Sheet, and an n8n instance.</li>
+<li><strong>BoldSign Setup</strong>: How to upload your agreement as a template, drag-and-drop the signature and text fields [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=73" target="_blank" rel="noopener noreferrer">01:13</a>], get your API key [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=117" target="_blank" rel="noopener noreferrer">01:57</a>], and set up a webhook to notify n8n when the agreement is signed or completed [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=133" target="_blank" rel="noopener noreferrer">02:13</a>].</li>
+<li><strong>Workflow Logic</strong>: The video walks through the two main flows:
+<ol>
+<li><strong>Form Submission</strong>: A tenant fills out a form, which triggers n8n to save the details to Google Sheets and then call the BoldSign API to send the agreement to both the owner and tenant [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=181" target="_blank" rel="noopener noreferrer">03:01</a>].</li>
+<li><strong>Completion</strong>: When both parties sign, BoldSign sends an event to the n8n webhook, which then filters for the &quot;Completed&quot; event and updates the Google Sheet [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=552" target="_blank" rel="noopener noreferrer">09:12</a>].</li>
+</ol></li>
+<li><strong>Bonus</strong>: It also covers the Telegram bot setup, which lets an owner ask an AI about the status of agreements [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=712" target="_blank" rel="noopener noreferrer">11:52</a>].</li>
+</ul>
+<hr>
+<h3>Prerequisites</h3>
+<p>Before you build this, you&#x27;ll need a few things:</p>
+<ul>
+<li><strong>An n8n Instance</strong>: This can be on n8n.cloud or self-hosted.</li>
+<li><strong>A Google Sheet</strong>: Create a new sheet with columns like <code>Tenant Name</code>, <code>Tenant Email</code>, <code>Property</code>, <code>Estimated Rent per month</code>, <code>contract expiry</code>, and <code>agreement status</code>.</li>
+<li><strong>A BoldSign Account</strong>:
+<ul>
+<li>An API Key. [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=117" target="_blank" rel="noopener noreferrer">01:57</a>]</li>
+<li>A prepared rental agreement document (like a PDF or .docx).</li>
+<li>A <strong>BoldSign Template</strong> created from that document. You&#x27;ll need to drag and drop the required fields (like signatures, dates, text boxes) onto the template. [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=73" target="_blank" rel="noopener noreferrer">01:13</a>]</li>
+</ul></li>
+<li><strong>A Telegram Bot (Optional)</strong>: If you want the AI status checker, you&#x27;ll need to create a bot with Telegram&#x27;s BotFather to get an API token.</li>
+<li><strong>A Google Gemini API Key (Optional)</strong>: For the AI agent.</li>
+</ul>
+<hr>
+<p><em>In BoldSign, you would replace the <code>{{...}}</code> and <code>[Date]</code> parts with draggable form fields.</em></p>
+<hr>
+<h3>Understanding the BoldSign API Node</h3>
+<p>The key to sending the agreement is the <strong><code>Send aggrement to Tenant&#x27;s Email</code></strong> node. This is a standard <strong>HTTP Request</strong> node, not a special BoldSign node.</p>
+<ul>
+<li><strong><code>Method</code></strong>: <code>POST</code></li>
+<li><strong><code>URL</code></strong>: <code>https://api.boldsign.com/v1/template/send?templateId=enter-your-template-id</code>
+<ul>
+<li>This is the official BoldSign API endpoint for sending a document based on a template. You must replace <code>enter-your-template-id</code> with the actual ID of the template you created in BoldSign [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=424" target="_blank" rel="noopener noreferrer">07:04</a>].</li>
+</ul></li>
+<li><strong><code>Authentication</code></strong>: <code>Header Auth</code>
+<ul>
+<li>BoldSign uses an API key in the header. You would create a credential in n8n where the <code>Name</code> is <code>X-API-KEY</code> and the <code>Value</code> is the secret API key you got from your BoldSign account [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=436" target="_blank" rel="noopener noreferrer">07:16</a>].</li>
+</ul></li>
+<li><strong><code>Body</code></strong>: The <code>jsonBody</code> is the most important part [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=482" target="_blank" rel="noopener noreferrer">08:02</a>]. It&#x27;s a JSON object that tells BoldSign who to send the agreement to and what data to pre-fill.
+<ul>
+<li><code>title</code>: Sets the document title, like &quot;Rental Agreement - 123 Main St&quot;.</li>
+<li><code>roles</code>: This array defines the signers.
+<ul>
+<li>One role is for the &quot;Owner&quot;, dynamically filling their name and email from the form data.</li>
+<li>The second role is for the &quot;Tenent&quot; (Tenant), also filling their name and email.</li>
+</ul></li>
+<li><code>existingFormFields</code> &amp; <code>mergeFields</code>: This is where you dynamically insert data <em>into</em> the document. You map the data from your n8n form (like <code>{{ $(&#x27;Retrive Data from submitted form&#x27;).item.json.address }}</code>) to the <code>id</code> of the fields you created in your BoldSign template [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=496" target="_blank" rel="noopener noreferrer">08:16</a>].</li>
+</ul></li>
+</ul>
+<hr>
+<h3>Workflow Explanation (From Scratch)</h3>
+<p>This workflow is actually three separate flows that work together.</p>
+<h4>Flow 1: New Tenant Onboarding (Form to Agreement)</h4>
+<p>This is the main flow that kicks everything off when a new tenant is interested.</p>
+<ol>
+<li><strong>Node: <code>Tenant Form</code> (Form Trigger)</strong>
+<ul>
+<li><strong>What it is</strong>: This node creates a public web form [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=190" target="_blank" rel="noopener noreferrer">03:10</a>]. This is the starting point.</li>
+<li><strong>From Scratch</strong>: You&#x27;d drag in a <code>Form Trigger</code> node. You add fields for &quot;Your Name&quot; (tenant&#x27;s name) and &quot;Your Email&quot; (tenant&#x27;s email).</li>
+<li><strong>This Workflow</strong>: It also cleverly uses <strong>hidden fields</strong> [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=198" target="_blank" rel="noopener noreferrer">03:18</a>] to store the <em>owner&#x27;s</em> details, the property address, and the rent. This is a simple way to manage a single property. For multiple properties, you might use a database or a Google Sheet lookup.</li>
+</ul></li>
+<li><strong>Node: <code>Retrive Data from submitted form</code> (Set)</strong>
+<ul>
+<li><strong>What it is</strong>: This node takes the messy data from the form and organizes it into clean, named variables (like <code>tenant_name</code>, <code>address</code>, <code>estimated_rent</code>) [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=325" target="_blank" rel="noopener noreferrer">05:25</a>].</li>
+<li><strong>From Scratch</strong>: It&#x27;s good practice to do this so the rest of your workflow is easy to read. It also calculates the <code>expiry_date</code> as one year from today.</li>
+</ul></li>
+<li><strong>Node: <code>Save the tenant Details</code> (Google Sheets)</strong>
+<ul>
+<li><strong>What it is</strong>: This logs the new tenant in your Google Sheet <em>before</em> the agreement is sent [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=351" target="_blank" rel="noopener noreferrer">05:51</a>].</li>
+<li><strong>From Scratch</strong>: You&#x27;d set this to &quot;Append or Update&quot; mode. It maps the variables ( <code>tenant_name</code>, <code>tenant_email</code>, etc.) to the correct columns in your sheet.</li>
+</ul></li>
+<li><strong>Node: <code>Send aggrement to Tenant&#x27;s Email</code> (HTTP Request)</strong>
+<ul>
+<li><strong>What it is</strong>: This is the <strong>BoldSign API</strong> call we just detailed. It takes all the data and sends the official signing request to both the owner&#x27;s and tenant&#x27;s email addresses [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=407" target="_blank" rel="noopener noreferrer">06:47</a>].</li>
+</ul></li>
+<li><strong>Node: <code>Update Agreement Status</code> (Google Sheets)</strong>
+<ul>
+<li><strong>What it is</strong>: After the email is <em>successfully</em> sent, this node finds the row you just created (using the tenant&#x27;s email as a key) and updates the <code>agreement status</code> column to <strong>&quot;Pending Signing&quot;</strong> [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=535" target="_blank" rel="noopener noreferrer">08:55</a>]. This is great for tracking.</li>
+</ul></li>
+</ol>
+<h4>Flow 2: Handling Signed Agreements (Webhook)</h4>
+<p>This flow <em>listens</em> for activity. It doesn&#x27;t run on a schedule; it waits for BoldSign to tell it something happened.</p>
+<ol>
+<li><strong>Node: <code>Webhook</code> (Webhook Trigger)</strong>
+<ul>
+<li><strong>What it is</strong>: This node generates a unique URL [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=165" target="_blank" rel="noopener noreferrer">02:45</a>]. You copy this URL and paste it into your BoldSign account&#x27;s webhook settings [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=568" target="_blank" rel="noopener noreferrer">09:28</a>].</li>
+<li><strong>From Scratch</strong>: Now, <em>any</em> time an event happens in BoldSign (like the document is viewed, signed, or completed), BoldSign will send a data packet to this URL, triggering the workflow.</li>
+</ul></li>
+<li><strong>Node: <code>If</code> (If)</strong>
+<ul>
+<li><strong>What it is</strong>: This is a filter. The webhook gets <em>all</em> events, but we only care about the final one [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=649" target="_blank" rel="noopener noreferrer">10:49</a>].</li>
+<li><strong>From Scratch</strong>: It&#x27;s set to check the incoming data from the webhook. It looks at a header called <code>x-boldsign-event</code> and only continues if the value <code>equals</code> <strong>&quot;Completed&quot;</strong> [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=662" target="_blank" rel="noopener noreferrer">11:02</a>]. This means it will ignore the &quot;Signed&quot; event (when just one person signs) and only proceed when <em>both</em> parties have signed.</li>
+</ul></li>
+<li><strong>Node: <code>Retrieve Tenant Email</code> (Set)</strong>
+<ul>
+<li><strong>What it is</strong>: This node digs into the large JSON data packet from the webhook to find the tenant&#x27;s email [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=677" target="_blank" rel="noopener noreferrer">11:17</a>].</li>
+<li><strong>From Scratch</strong>: It uses a JavaScript <code>.find()</code> function to look through the <code>signerDetails</code> and pull the email for the person whose role was &quot;Tenent&quot; (Tenant). This gives us the unique key to update our spreadsheet.</li>
+</ul></li>
+<li><strong>Node: <code>Update Agreement Status as completed</code> (Google Sheets)</strong>
+<ul>
+<li><strong>What it is</strong>: The final step! Just like in Flow 1, this node finds the correct row in the Google Sheet (using the tenant&#x27;s email) and updates the <code>agreement status</code> column to <strong>&quot;Completed&quot;</strong> [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=692" target="_blank" rel="noopener noreferrer">11:32</a>].</li>
+</ul></li>
+</ol>
+<h4>Flow 3: AI-Powered Status Bot (Telegram)</h4>
+<p>This is a bonus flow that lets the owner &quot;chat&quot; with the Google Sheet.</p>
+<ol>
+<li><strong>Node: <code>Telegram Trigger</code></strong>
+<ul>
+<li><strong>What it is</strong>: This listens for any new message sent to your Telegram bot [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=712" target="_blank" rel="noopener noreferrer">11:52</a>].</li>
+</ul></li>
+<li><strong>Node: <code>AI Agent</code> (Langchain Agent)</strong>
+<ul>
+<li><strong>What it is</strong>: This is the &quot;brain&quot;. It takes the <code>message.text</code> from the Telegram user [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=750" target="_blank" rel="noopener noreferrer">12:30</a>].</li>
+<li><strong>From Scratch</strong>: Its prompt tells it to be a helpful assistant for rental agreements and to use the tools it&#x27;s given.</li>
+</ul></li>
+<li><strong>Node: <code>Google Gemini Chat Model</code> (Google Gemini)</strong>
+<ul>
+<li><strong>What it is</strong>: This is the Large Language Model (LLM) that the agent uses to think and form sentences.</li>
+</ul></li>
+<li><strong>Node: <code>Fetch Rental Agreements</code> (Google Sheets Tool)</strong>
+<ul>
+<li><strong>What it is</strong>: This is <em>not</em> a regular node, but a <strong>Tool</strong> plugged into the AI Agent [<a href="http://www.youtube.com/watch?v=O-bKlX3G7_4&amp;t=755" target="_blank" rel="noopener noreferrer">12:35</a>].</li>
+<li><strong>From Scratch</strong>: You give the AI agent this &quot;tool&quot; and tell it: &quot;This tool, named &#x27;Fetch Rental Agreements&#x27;, can get all the data from the Google Sheet.&quot; When the user asks, &quot;What&#x27;s the status of Jane Doe&#x27;s agreement?&quot;, the AI knows it must use this tool to get the sheet data <em>before</em> it can answer.</li>
+</ul></li>
+<li><strong>Node: <code>Send a text message</code> (Telegram)</strong>
+<ul>
+<li><strong>What it is</strong>: This takes the final <code>output</code> from the AI Agent and sends it as a reply to the user in Telegram.</li>
+</ul></li>
+</ol>
+  </article>
+</main>
+</body>
+</html>

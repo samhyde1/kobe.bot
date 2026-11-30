@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automate employee onboarding and Google Workspace account creation with Gmail, Google Sheets, PDFBro and Google Gemini | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>Automate employee onboarding and Google Workspace account creation with Gmail, Google Sheets, PDFBro and Google Gemini</h1>
+    <a class="cta" href="https://n8n.io/workflows/13145/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/13145.jpg" alt="Workflow diagram: Automate employee onboarding and Google Workspace account creation with Gmail, Google Sheets, PDFBro and Google Gemini"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>February 1, 2026</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>HR</li><li>AI Summarization</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>HR &amp; Teams</li></ul></section>
+  </aside>
+  <article class="desc">
+<p>📺 Watch the Video Demo</p>
+<p>For a visual walkthrough of this automation in action, check out the tutorial below:</p>
+<p><a href="https://youtu.be/vX-0vv7OUXc" target="_blank" rel="noopener noreferrer">https://youtu.be/vX-0vv7OUXc</a></p>
+<hr>
+<h2>🚀 Workflow Overview</h2>
+<p>This n8n workflow creates a fully automated end-to-end recruitment and onboarding engine. It streamlines two critical phases of HR operations:</p>
+<ol>
+<li><strong>Offer Letter Generation:</strong> Automatically generating and emailing a PDF offer letter when candidate data is received.</li>
+<li><strong>Onboarding &amp; Provisioning:</strong> Detecting candidate acceptance via email, provisioning a corporate Google Workspace account, and securely delivering credentials.</li>
+</ol>
+<hr>
+<h2>⚙️ Phase 1: Candidate Intake &amp; Offer Letter Generation</h2>
+<p><em>Triggered via Webhook</em></p>
+<p>This section handles the initial processing of a successful candidate.</p>
+<h3>1. Data Ingestion &amp; Formatting</h3>
+<ul>
+<li><strong>Webhook (<code>POST</code>):</strong> The workflow starts when candidate data (personal info, job details, bank info) is posted to the webhook URL.</li>
+<li><strong>Edit Fields:</strong> Cleanups and extracts key data points (Full Name, Address, Job Title, Manager Name, etc.) to ensure they are ready for document generation.</li>
+</ul>
+<h3>2. Database Entry</h3>
+<ul>
+<li><strong>Google Sheets (Save Candidates Details):</strong></li>
+<li>Acts as the &quot;Employee DB&quot;.</li>
+<li>Records all candidate details including emergency contacts and bank info.</li>
+<li>Sets an initial status flag <code>workplace_acc_created?</code> to &quot;no&quot;.</li>
+</ul>
+<h3>3. Document Generation</h3>
+<ul>
+<li><strong>PDFBro (Generate Offer Letter):</strong></li>
+<li>Dynamically creates a PDF offer letter.</li>
+<li>Populates the template with the candidate&#x27;s name, address, job title, department, and salary frequency.</li>
+</ul>
+<h3>4. Delivery</h3>
+<ul>
+<li><strong>Gmail (Send Offer Letter):</strong></li>
+<li>Sends an email to the candidate&#x27;s personal address.</li>
+<li>Attaches the generated PDF offer letter.</li>
+<li>Subject: &quot;Offer Letter&quot; | Body includes a congratulatory message.</li>
+</ul>
+<hr>
+<h2>🤖 Phase 2: Acceptance Verification &amp; IT Provisioning</h2>
+<p><em>Triggered via Gmail Polling</em></p>
+<p>This section runs periodically to check if the candidate has accepted the job offer.</p>
+<h3>1. Intelligent Monitoring</h3>
+<ul>
+<li><strong>Gmail Trigger:</strong> Polls the HR inbox every minute for new emails.</li>
+<li><strong>Google Sheets (Lookup):</strong> Checks if the sender&#x27;s email exists in the &quot;Employee DB&quot;.</li>
+<li><strong>Filter:</strong> Ensures the workflow only proceeds if:</li>
+<li>The email is from a known candidate.</li>
+<li>The candidate has <strong>not</strong> yet been onboarded (<code>workplace_acc_created?</code> is not &quot;yes&quot;).</li>
+</ul>
+<h3>2. AI-Powered Analysis</h3>
+<ul>
+<li><strong>Google Gemini (AI Agent):</strong></li>
+<li>Reads the email subject and body.</li>
+<li><strong>Prompt:</strong> &quot;Check if the mail is an acceptance of offer letter... respond with &#x27;yes&#x27; if it is an acceptance.&quot;</li>
+<li>This eliminates false positives (e.g., a candidate asking a question about the salary isn&#x27;t mistakenly onboarded).</li>
+</ul>
+<h3>3. Account Provisioning (If Accepted)</h3>
+<p>If the AI confirms the email is an acceptance (&quot;Yes&quot;):</p>
+<ul>
+<li><strong>JavaScript Code:</strong> Generates a secure, random 16-character temporary password (timestamp + random string).</li>
+<li><strong>Google Workspace Admin (Create User):</strong></li>
+<li>Creates a new internal email account (e.g., <code>firstname.lastname@blankarray.com</code>).</li>
+<li>Sets the temporary password.</li>
+<li><strong>Security:</strong> Forces the user to change their password upon first login (<code>changePasswordAtNextLogin: true</code>).</li>
+</ul>
+<h3>4. Credential Delivery &amp; Sync</h3>
+<ul>
+<li><strong>Gmail (Send Credentials):</strong></li>
+<li>Sends a beautifully formatted HTML email to the new employee&#x27;s personal address.</li>
+<li>Contains their new Work Email and Temporary Password.</li>
+<li>Includes a &quot;Log In to Workplace&quot; button.</li>
+<li><strong>Google Sheets (Update Status):</strong></li>
+<li>Updates the candidate&#x27;s row in the DB.</li>
+<li>Sets <code>workplace_acc_created?</code> to &quot;yes&quot; to prevent duplicate account creation in the future.</li>
+</ul>
+<hr>
+<h2>🛠️ Prerequisites &amp; Credentials Needed</h2>
+<p>To use this workflow, you will need to configure the following credentials in n8n:</p>
+<ol>
+<li><strong>Google Workspace Admin:</strong> For creating users (requires Admin SDK API access).</li>
+<li><strong>Google Gemini (PaLM) API:</strong> For the AI analysis of emails.</li>
+<li><strong>Google Drive/Sheets:</strong> Service account access to read/write the Employee DB.</li>
+<li><strong>Gmail (OAuth2):</strong> To read incoming replies and send outgoing emails.</li>
+<li><strong>PDFBro:</strong> a free community node for creating PDF offer letter.</li>
+</ol>
+  </article>
+</main>
+</body>
+</html>

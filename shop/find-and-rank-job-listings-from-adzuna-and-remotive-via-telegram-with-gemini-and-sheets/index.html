@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find and rank job listings from Adzuna and Remotive via Telegram with Gemini and Sheets | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>Find and rank job listings from Adzuna and Remotive via Telegram with Gemini and Sheets</h1>
+    <a class="cta" href="https://n8n.io/workflows/18287/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/18287.jpg" alt="Workflow diagram: Find and rank job listings from Adzuna and Remotive via Telegram with Gemini and Sheets"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>August 15, 2026</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>Personal Productivity</li><li>AI Chatbot</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>HR &amp; Teams</li></ul></section>
+  </aside>
+  <article class="desc">
+<h2>Quick overview</h2>
+<p>Youtube Video: <a href="https://youtu.be/v4NwIVS0GfA" target="_blank" rel="noopener noreferrer">https://youtu.be/v4NwIVS0GfA</a></p>
+<p>This workflow listens for Telegram messages with a job domain, uses Google Gemini to generate a search query, fetches matching roles from Adzuna and Remotive, ranks the best results with Gemini, replies in Telegram, and appends the top jobs to Google Sheets.</p>
+<h2>How it works</h2>
+<ol>
+<li>Triggers when a Telegram message is received and extracts the chat ID and job domain text.</li>
+<li>Validates that the domain is at least two characters long and sends a usage/help message in Telegram if it is not.</li>
+<li>Uses Google Gemini to turn the domain into a structured search plan including a broad-but-relevant API search query and keywords.</li>
+<li>Calls the Adzuna Jobs API and the Remotive API with the generated search query, then normalizes both responses into a single common job format.</li>
+<li>Combines candidates from both sources, and if no jobs are found sends a “no matching jobs” reply in Telegram.</li>
+<li>Uses Google Gemini to select and rank the top jobs, formats a readable report, and sends the ranked list back to the user in Telegram.</li>
+<li>Splits the ranked jobs into individual items and appends them as rows in a Google Sheets spreadsheet for tracking.</li>
+</ol>
+<h2>Setup</h2>
+<ol>
+<li>Connect Telegram Bot credentials for the Telegram trigger and message-sending steps.</li>
+<li>Add Google Gemini (Google PaLM) API credentials for both Gemini model steps.</li>
+<li>Configure Adzuna access by setting your Adzuna App ID in the workflow and adding the Adzuna App Key as HTTP Query Auth credentials used by the Adzuna request.</li>
+<li>Connect Google Sheets credentials (Service Account or OAuth) and select the target spreadsheet and sheet tab where job rows are appended.</li>
+<li>Review and adjust defaults such as Adzuna country, results per source, max days old, and the number of top jobs returned to Telegram.</li>
+</ol>
+  </article>
+</main>
+</body>
+</html>

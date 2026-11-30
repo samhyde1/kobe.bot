@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register warranties and send SMS reminders with Google Sheets and Twilio | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>Register warranties and send SMS reminders with Google Sheets and Twilio</h1>
+    <a class="cta" href="https://n8n.io/workflows/22520/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/22520.jpg" alt="Workflow diagram: Register warranties and send SMS reminders with Google Sheets and Twilio"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>November 8, 2026</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>Document Extraction</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>Insurance</li></ul></section>
+  </aside>
+  <article class="desc">
+<h2>Quick overview</h2>
+<p>Youtube video: <a href="https://youtu.be/M46ZVa5lbvI?si=cfR33Wf2Yo-61y4D" target="_blank" rel="noopener noreferrer">https://youtu.be/M46ZVa5lbvI?si=cfR33Wf2Yo-61y4D</a></p>
+<p>This workflow collects product warranty registrations via an n8n form, stores uploaded invoices in Google Drive, validates product IDs against Google Sheets, and then uses HighLevel and Twilio to create follow-up tasks and send confirmation and expiry reminder SMS messages.</p>
+<h2>How it works</h2>
+<ol>
+<li>Receives a warranty registration submission from an n8n Form, including customer details and an uploaded invoice.</li>
+<li>Uploads the invoice file to a specified Google Drive folder and looks up the submitted Product ID in a Google Sheets “Products” sheet where warranty_submitted is false.</li>
+<li>If the product lookup fails, sends an “invalid Product ID” SMS to the customer via Twilio.</li>
+<li>If the product is valid, calculates the warranty expiry date and a reminder date 30 days before expiry, and builds a registration record including the Google Drive invoice URL.</li>
+<li>Creates or updates the customer contact in HighLevel and creates a HighLevel task due on the reminder date.</li>
+<li>Appends the registration details to a Google Sheets “Registrations” sheet and sends a confirmation SMS via Twilio.</li>
+<li>Runs daily at 09:00, fetches all registrations from Google Sheets, and for each record sends a 30-day-to-expiry reminder SMS via Twilio and creates a corresponding HighLevel task.</li>
+<li>Marks reminded registrations as “Reminder Sent = YES” in Google Sheets, and marks any already-expired registrations as “Status = EXPIRED.”</li>
+</ol>
+<h2>Setup</h2>
+<ol>
+<li>Set up credentials for Google Drive OAuth2, Google Sheets (Google Service Account), Twilio, and HighLevel (GoHighLevel) OAuth2.</li>
+<li>Update the Google Drive folder destination and ensure the n8n Form file field name matches the Google Drive upload node input field (Invoice_Slip / Invoice Slip).</li>
+<li>Update the Google Sheets document ID and ensure the “Products” sheet includes columns like Product ID, Warranty Months, Product Name, and warranty_submitted, and the “Registrations” sheet includes the mapped columns used by the append/update steps.</li>
+<li>Replace YOUR_TWILIO_PHONE_NUMBER with a valid Twilio sender number and verify the destination phone number format for your region.</li>
+<li>Review the daily schedule (cron: 0 9 * * *) and adjust the reminder logic or timezone expectations if needed.</li>
+</ol>
+  </article>
+</main>
+</body>
+</html>

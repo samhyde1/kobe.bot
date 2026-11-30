@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🚀 Automated Stripe payment recovery: track failures &amp; follow-up emails | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>🚀 Automated Stripe payment recovery: track failures &amp; follow-up emails</h1>
+    <a class="cta" href="https://n8n.io/workflows/5702/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/5702.jpg" alt="Workflow diagram: 🚀 Automated Stripe payment recovery: track failures &amp; follow-up emails"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>July 5, 2025</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>Invoice Processing</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>B2B Sales</li></ul></section>
+  </aside>
+  <article class="desc">
+<h2>🚀 <strong>Automated Stripe Payment Recovery Workflow (n8n)</strong></h2>
+<p>Detect failed payments, log them, and send polite follow-up emails to recover revenue — all automated with n8n.</p>
+<hr>
+<h2>✅ <strong>Part A – Detect &amp; log failed payments</strong></h2>
+<p><strong>What it does:</strong></p>
+<ul>
+<li>Listens for failed Stripe payments.</li>
+<li>Extracts customer &amp; payment info.</li>
+<li>Logs them neatly in Google Sheets for follow-up.</li>
+</ul>
+<p><strong>🧩 Nodes:</strong></p>
+<p>1️⃣ <strong>Stripe Trigger</strong></p>
+<ul>
+<li>Listens to:
+<pre><code>payment_intent.payment_failed</code></pre></li>
+</ul>
+<p>2️⃣ <strong>Set node</strong></p>
+<ul>
+<li>Extracts &amp; maps fields:
+<ul>
+<li>Name, Email, Amount (in cents), Currency</li>
+<li>payment_intent_id</li>
+<li>added_at → <code>{{ $now }}</code></li>
+<li>email_sent_count → <code>0</code></li>
+</ul></li>
+</ul>
+<p>3️⃣ <strong>Remove Duplicates</strong></p>
+<ul>
+<li>Keeps the sheet clean (avoids duplicate rows).</li>
+</ul>
+<p>4️⃣ <strong>Google Sheets node</strong></p>
+<ul>
+<li>Append or update row:
+<ul>
+<li>Name, Email, Amount/100, Currency, payment_intent_id, added_at, email_sent_count</li>
+</ul></li>
+</ul>
+<p>&amp;gt; 📌 This builds your “failed payments queue” to drive the follow-up emails later.</p>
+<hr>
+<h2>🔁 <strong>Part B – Daily follow-up emails</strong></h2>
+<p><strong>What it does:</strong></p>
+<ul>
+<li>Runs daily.</li>
+<li>Checks which users haven’t received 2 emails yet.</li>
+<li>Sends reminder emails and tracks how many were sent.</li>
+</ul>
+<p><strong>🧩 Nodes:</strong>
+1️⃣ <strong>Schedule Trigger</strong></p>
+<ul>
+<li>Runs every day at 10 AM (<code>0 10 * * *</code>)</li>
+</ul>
+<p>2️⃣ <strong>Get Payment Failure Leads</strong></p>
+<ul>
+<li>Reads rows from Google Sheet.</li>
+</ul>
+<p>3️⃣ <strong>Switch node (Check for no. of emails sent)</strong></p>
+<ul>
+<li>If <code>email_sent_count &amp;lt; 1</code> → send first email.</li>
+<li>Else if <code>email_sent_count &amp;lt; 2</code> → send second email.</li>
+<li>Else → mark as &quot;quit sending emails&quot;.</li>
+</ul>
+<p>4️⃣ <strong>Send First Email</strong></p>
+<ul>
+<li>Sends a gentle reminder with billing page button.</li>
+</ul>
+<p>5️⃣ <strong>Update Email Count</strong></p>
+<ul>
+<li>Increments <code>email_sent_count</code> by +1 in Google Sheets.</li>
+</ul>
+<p>6️⃣ <strong>Send Second Email</strong></p>
+<ul>
+<li>Sends final, urgent reminder.</li>
+</ul>
+<p>7️⃣ <strong>Quit Sending Emails to these Leads</strong></p>
+<ul>
+<li>Marks that no more emails should be sent.</li>
+</ul>
+<hr>
+<h2>📝 <strong>Headline</strong></h2>
+<p>&amp;gt; <strong>🚀 Automated Stripe Payment Recovery: Track Failures &amp; Send Follow-Up Emails via n8n</strong></p>
+<hr>
+<h2>✅ <strong>Why this matters:</strong></h2>
+<ul>
+<li>Catch failed payments automatically.</li>
+<li>Log every attempt &amp; follow-up count.</li>
+<li>Recover lost revenue while staying polite and respectful.</li>
+<li>Avoid spamming by capping follow-ups to 2 emails.</li>
+</ul>
+  </article>
+</main>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recover missed calls and book HVAC appointments with GoHighLevel, Twilio, Gemini | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>Recover missed calls and book HVAC appointments with GoHighLevel, Twilio, Gemini</h1>
+    <a class="cta" href="https://n8n.io/workflows/15103/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/15103.jpg" alt="Workflow diagram: Recover missed calls and book HVAC appointments with GoHighLevel, Twilio, Gemini"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>April 16, 2026</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>Lead Nurturing</li><li>AI Chatbot</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>Specialty Trades</li></ul></section>
+  </aside>
+  <article class="desc">
+<h4>Workflow explanation: <a href="https://m.youtube.com/watch?v=7pcZDdO7tkM&amp;utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></h4>
+<h2>Automated Missed Call Recovery with Gohighlevel + Twilio + Gemini</h2>
+<h3>Prerequisites for the HVAC n8n Workflow</h3>
+<p>Before setting up the workflow in n8n, ensure you have completed the following foundational steps:</p>
+<ul>
+<li><strong>Twilio Call Status Webhook:</strong> Set the webhook of Sub-workflow 1 in the Twilio Voice section for &quot;Call Status Changes&quot;.</li>
+<li><strong>GoHighLevel Custom Fields:</strong> Create two custom fields in GoHighLevel (GHL):
+<ol>
+<li><code>called phone number</code></li>
+<li><code>call sid</code></li>
+</ol></li>
+<li><strong>Twilio API Integration:</strong> Ensure your Twilio API credentials are ready and configured in n8n.</li>
+<li><strong>GoHighLevel Developer App:</strong> Create a free GoHighLevel Developer App with the following scopes: <code>contacts.readonly</code>, <code>contacts.write</code>, <code>opportunities.readonly</code>, <code>opportunities.write</code>, <code>locations.readonly</code>.
+<ul>
+<li>Generate the Client ID and Secret within the Developer App.</li>
+<li>Enter these into the n8n GHL OAuth credentials.</li>
+<li>Copy the OAuth Redirect URL from n8n to the App OAuth redirection settings and complete the authentication process.</li>
+</ul></li>
+<li><strong>GoHighLevel Automation Workflow:</strong> Create a workflow inside GHL that triggers when a &quot;New Appointment is Created&quot; and fires a POST webhook to the URL generated by Sub-workflow 3 in n8n.</li>
+<li><strong>GoHighLevel Pipeline Setup:</strong> Create a pipeline in GHL named &quot;Missed call to appointment&quot; with the following 3 stages:
+<ol>
+<li><code>SMS sent No Reply</code></li>
+<li><code>Engaged | Appointment Link Sent</code></li>
+<li><code>BOOKED</code></li>
+</ol></li>
+<li><strong>Scheduling Link:</strong> Note down your GoHighLevel scheduling link and keep it handy to insert into the Twilio SMS node.</li>
+</ul>
+<hr>
+<h3>Workflow Breakdown</h3>
+<p>This n8n architecture is divided into three distinct sub-workflows. Here is the node-by-node explanation.</p>
+<h4>Sub-Workflow 1: Automated Missed Call Follow-Up</h4>
+<p><strong>Goal:</strong> Detect a missed call, log it in GoHighLevel, and immediately text the prospect.</p>
+<ul>
+<li><strong>When Webhook Received (<code>n8n-nodes-base.webhook</code>):</strong> Acts as the entry point. It receives incoming <code>POST</code> call data from your telephony provider (Twilio) whenever a call status changes.</li>
+<li><strong>Filter Valid Call Statuses (<code>n8n-nodes-base.if</code>):</strong> Evaluates the incoming webhook payload. It only allows the workflow to continue if the <code>CallStatus</code> contains <code>busy</code>, <code>no-answer</code>, or <code>canceled</code>.</li>
+<li><strong>Prepare Lead Data (<code>n8n-nodes-base.set</code>):</strong> Cleans and maps the incoming JSON data. It extracts the caller&#x27;s phone number, removes the <code>+</code> sign for clean formatting, grabs the called number and <code>CallSid</code>, and attaches specific tags like <code>missed-call-lead</code>.</li>
+<li><strong>Create Lead in HighLevel (<code>n8n-nodes-base.highLevel</code>):</strong> Pushes the cleaned data into GHL to create a new Contact. It maps the custom fields you created (<code>called phone number</code> and <code>call sid</code>) and assigns the <code>hvac-inbound-missed</code> tag.</li>
+<li><strong>Create Opportunity in HighLevel (<code>n8n-nodes-base.highLevel</code>):</strong> Creates a pipeline opportunity for the newly generated lead. It names the opportunity dynamically (e.g., &quot;Missed Call.... [Phone].... [Date/Time]&quot;).</li>
+<li><strong>Send SMS via Twilio (<code>n8n-nodes-base.twilio</code>):</strong> Sends the initial outreach text message to the caller (e.g., &quot;Hi, I believe you missed a call with us... Please state your issue directly here&quot;).</li>
+<li><strong>Update Opportunity Status (<code>n8n-nodes-base.highLevel</code>):</strong> Updates the GHL opportunity stage to the first stage in your pipeline (&quot;SMS sent No Reply&quot;) to track that the initial outreach has occurred.</li>
+</ul>
+<hr>
+<h4>Sub-Workflow 2: AI-Powered SMS Lead Qualification &amp; Booking</h4>
+<p><strong>Goal:</strong> Process replies to the initial SMS, use AI to determine if it&#x27;s a valid HVAC opportunity, and send a booking link.</p>
+<ul>
+<li><strong>When SMS Received (<code>n8n-nodes-base.twilioTrigger</code>):</strong> Listens for incoming SMS messages on your Twilio number.</li>
+<li><strong>Check If Lead (<code>n8n-nodes-base.highLevel</code>):</strong> Searches GHL to see if the sender&#x27;s phone number already exists as a contact.</li>
+<li><strong>Check Pipeline State (<code>n8n-nodes-base.highLevel</code>):</strong> Looks up the specific opportunity associated with this contact in the &quot;Missed call to appointment&quot; pipeline.</li>
+<li><strong>Lead Analyzer Agent (<code>@n8n/n8n-nodes-langchain.agent</code>):</strong> The core AI brain of this sub-workflow. It consists of three integrated parts:
+<ul>
+<li><strong>The Agent:</strong> Prompted to act as an HVAC Opportunity Finder. It evaluates the user&#x27;s SMS context to determine if they need HVAC services and if it&#x27;s appropriate to send a booking link.</li>
+<li><strong>Gemini Chat Model:</strong> Uses Google&#x27;s <code>gemini-3.1-flash-lite-preview</code> model to process the prompt and context.</li>
+<li><strong>Parse Structured Output:</strong> Forces the AI to return a clean JSON response (e.g., <code>{&quot;HVAC_oppurtunity?&quot;: &quot;yes&quot;}</code>).</li>
+</ul></li>
+<li><strong>If HVAC Opportunity Found (<code>n8n-nodes-base.if</code>):</strong> Checks the parsed JSON output from the AI. If the AI determined the answer is &quot;yes&quot; or &quot;yeah&quot;, the workflow proceeds.</li>
+<li><strong>Send Response SMS (<code>n8n-nodes-base.twilio</code>):</strong> Sends a text message containing your GHL scheduling link to prompt the prospect to book a visit.</li>
+<li><strong>Update Lead Opportunity (<code>n8n-nodes-base.highLevel</code>):</strong> Moves the GHL opportunity stage forward to &quot;Engaged | Appointment Link Sent&quot;.</li>
+</ul>
+<hr>
+<h4>Sub-Workflow 3: GoHighLevel Appointment Sync &amp; Pipeline Advancement</h4>
+<p><strong>Goal:</strong> Finalize the pipeline sequence once the prospect actually books an appointment through your scheduling link.</p>
+<ul>
+<li><strong>When Appointment Booked (<code>n8n-nodes-base.webhook</code>):</strong> Receives the payload triggered by the GHL automation workflow you created in the prerequisites (fired when an appointment is booked).</li>
+<li><strong>Check Lead SMS Origin (<code>n8n-nodes-base.highLevel</code>):</strong> Queries GHL using the phone number from the appointment payload to ensure it matches up with the correct existing contact record.</li>
+<li><strong>Check Pipeline State1 (<code>n8n-nodes-base.highLevel</code>):</strong> Retrieves the current opportunity linked to this phone number that is currently sitting in the &quot;Engaged&quot; stage.</li>
+<li><strong>Update Contact in HighLevel (<code>n8n-nodes-base.highLevel</code>):</strong> Fills in the missing data gaps. Since the initial missed call only gave you a phone number, this node uses the data submitted in the booking form to update the contact&#x27;s First Name, Last Name, and Email address.</li>
+<li><strong>Update Opportunity in HighLevel (<code>n8n-nodes-base.highLevel</code>):</strong> Moves the opportunity to its final stage: &quot;BOOKED&quot;.</li>
+</ul>
+  </article>
+</main>
+</body>
+</html>

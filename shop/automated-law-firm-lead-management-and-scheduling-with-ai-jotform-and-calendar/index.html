@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated law firm lead management &amp; scheduling with AI, Jotform &amp; Calendar | kobe.bot</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #1c1c1c;
+    --soft: #4d4d4d;
+    --panel: #f1f1f1;
+    --pill: #dddddd;
+    --pink: #ffb3c8;
+    --pink-ink: #8f1f47;
+    --code-bg: #fde3ea;
+    --code-ink: #e0306c;
+    --sans: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(7.2px, 0.5vw, 10px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 2.25rem;
+    line-height: 2.9rem;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: grid;
+    grid-template-columns: 49.2fr 101.8fr;
+    grid-template-areas: "head shot" "meta desc";
+    column-gap: 6rem;
+    row-gap: 12.8rem;
+    max-width: 200rem;
+    margin: 0 auto;
+    padding: 1rem 15.8rem 14rem;
+  }
+  .page.bare { grid-template-areas: "head shot"; }
+  .head { grid-area: head; min-width: 0; }
+  .shot { grid-area: shot; min-width: 0; }
+  .meta { grid-area: meta; min-width: 0; }
+  .desc { grid-area: desc; min-width: 0; }
+
+  .back {
+    display: inline-block;
+    margin-top: 0.1rem;
+    font-size: 1.8rem;
+    line-height: 2.4rem;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--ink); }
+  h1 {
+    margin: 4.4rem 0 0;
+    font-size: 5.2rem;
+    line-height: 5.55rem;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    overflow-wrap: break-word;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-top: 4.4rem;
+    padding: 0 3.7rem;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--pink-ink);
+    font-family: var(--mono);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cta:hover { filter: brightness(0.96); }
+
+  .shot {
+    aspect-ratio: 1018 / 687;
+    border-radius: 4rem;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .meta section + section { margin-top: 6.2rem; }
+  .meta h2 {
+    margin: 0 0 2.4rem;
+    font-family: var(--mono);
+    font-size: max(1.2rem, 11px);
+    line-height: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .meta p { margin: 0; font-size: 2.1rem; line-height: 2.8rem; }
+  .creator { display: flex; align-items: center; gap: 1.1rem; }
+  .verified { flex: none; width: 2.1rem; height: 2.1rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.7rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 2.4rem;
+    background: var(--pill);
+    color: var(--soft);
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    line-height: 2.2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .desc { overflow-wrap: break-word; }
+  .desc > :first-child { margin-top: 0; }
+  .desc > :last-child { margin-bottom: 0; }
+  .desc h2 { margin: 7.6rem 0 4.6rem; font-size: 4rem; line-height: 4.8rem; font-weight: 500; letter-spacing: -0.015em; }
+  .desc h3 { margin: 5.6rem 0 2.6rem; font-size: 2.9rem; line-height: 3.6rem; font-weight: 500; letter-spacing: -0.01em; }
+  .desc h4, .desc h5, .desc h6 { margin: 4.2rem 0 2rem; font-size: 2.25rem; line-height: 2.9rem; font-weight: 600; }
+  .desc h2 strong, .desc h3 strong { font-weight: inherit; }
+  .desc p { margin: 0 0 2.1rem; }
+  .desc ul, .desc ol { margin: 0 0 2.1rem; padding-left: 4.5rem; }
+  .desc li { margin: 0 0 2.1rem; padding-left: 0.3rem; }
+  .desc li:last-child { margin-bottom: 0; }
+  .desc li > ul, .desc li > ol { margin: 1.2rem 0 0; }
+  .desc li li { margin-bottom: 1.2rem; }
+  .desc li > p { margin-bottom: 1.2rem; }
+  .desc li > :last-child { margin-bottom: 0; }
+  .desc li > pre, .desc li > .table-wrap { margin-top: 1.2rem; }
+  .desc strong { font-weight: 600; }
+  .desc a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  .desc code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    font-family: var(--mono);
+    font-size: 0.93em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .desc pre {
+    margin: 0 0 2.1rem;
+    padding: 2.2rem 2.6rem;
+    border-radius: 1.6rem;
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+  }
+  .desc pre code { padding: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; white-space: pre; }
+  .desc hr { margin: 6rem 0; border: 0; border-top: 1px solid var(--pill); }
+  .table-wrap { margin: 0 0 2.1rem; overflow-x: auto; }
+  .desc table { width: 100%; border-collapse: collapse; font-size: 1.9rem; line-height: 2.6rem; }
+  .desc th, .desc td { padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--pill); text-align: left; vertical-align: top; }
+  .desc th { font-weight: 600; }
+
+  @media (max-width: 900px) {
+    html { font-size: 7.6px; }
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "shot" "desc" "meta";
+      row-gap: 40px;
+      padding: 16px 20px 72px;
+    }
+    .page.bare { grid-template-areas: "head" "shot"; }
+    h1 { margin-top: 24px; }
+    .cta { margin-top: 28px; }
+    .shot { border-radius: 20px; }
+    .meta { padding-top: 40px; border-top: 1px solid var(--pill); }
+    .desc ul, .desc ol { padding-left: 3.4rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <a class="back" href="/shop/">← Back to Intel</a>
+    <h1>Automated law firm lead management &amp; scheduling with AI, Jotform &amp; Calendar</h1>
+    <a class="cta" href="https://n8n.io/workflows/9383/" target="_blank" rel="noopener noreferrer">Use for free</a>
+  </header>
+  <div class="shot"><img src="/shop/shots/9383.jpg" alt="Workflow diagram: Automated law firm lead management &amp; scheduling with AI, Jotform &amp; Calendar"></div>
+  <aside class="meta">
+    <section><h2>Created by</h2><p class="creator"><span>iamvaar</span><svg class="verified" viewBox="0 0 21 21" role="img" aria-label="Verified"><circle cx="10.5" cy="10.5" r="10.5" fill="#ffb3c8"/><path d="M6.3 10.8l2.8 2.8 5.6-6" fill="none" stroke="#8f1f47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p></section>
+    <section><h2>Published</h2><p>October 8, 2025</p></section>
+    <section><h2>Categories</h2><ul class="pills"><li>Lead Nurturing</li><li>AI Chatbot</li></ul></section>
+    <section><h2>Industry</h2><ul class="pills"><li>Legal</li></ul></section>
+  </aside>
+  <article class="desc">
+<p>Youtube Explanation: <a href="https://youtu.be/KgmNiV7SwkU" target="_blank" rel="noopener noreferrer">https://youtu.be/KgmNiV7SwkU</a></p>
+<p>This n8n workflow is designed to automate the initial intake and scheduling for a law firm. It&#x27;s split into two main parts:</p>
+<ol>
+<li><strong>New Inquiry Handling</strong>: Kicks off when a potential client fills out a JotForm, saves their data, and sends them an initial welcome message on WhatsApp.</li>
+<li><strong>Appointment Scheduling</strong>: Activates when the client replies on WhatsApp, allowing an AI agent to chat with them to schedule a consultation.</li>
+</ol>
+<p>Here’s a detailed breakdown of the prerequisites and each node.</p>
+<hr>
+<h2>Prerequisites</h2>
+<p>Before building this workflow, you&#x27;ll need accounts and some setup for each of the following services:</p>
+<h3>JotForm</h3>
+<ul>
+<li><strong>JotForm Account</strong>: You need an active JotForm account.</li>
+<li><strong>A Published Form</strong>: Create a form with the exact fields used in the workflow: <code>Full Name</code>, <code>Email Address</code>, <code>Phone Number</code>, <code>I am a...</code>, <code>Legal Service of Interest</code>, <code>Brief Message</code>, and <code>How Did You Hear About Us?</code>.</li>
+<li><strong>API Credentials</strong>: Generate API keys from your JotForm account settings to connect it with n8n.</li>
+</ul>
+<h3>Google</h3>
+<ul>
+<li><strong>Google Account</strong>: To use Google Sheets and Google Calendar.</li>
+<li><strong>Google Sheet</strong>: Create a new sheet named &quot;Law Client Enquiries&quot;. The first row must have these exact headers: <code>Full Name</code>, <code>Email Address</code>, <code>Phone Number</code>, <code>client type</code>, <code>Legal Service of Interest</code>, <code>Brief Message</code>, <code>How Did You Hear About Us?</code>.</li>
+<li><strong>Google Calendar</strong>: An active calendar to manage appointments.</li>
+<li><strong>Google Cloud Project</strong>:
+<ul>
+<li><strong>Service Account Credentials (for Sheets)</strong>: In the Google Cloud Console, create a service account, generate JSON key credentials, and enable the Google Sheets API. You must then <strong>share your Google Sheet</strong> with the service account&#x27;s email address (e.g., <code>automation-bot@your-project.iam.gserviceaccount.com</code>).</li>
+<li><strong>OAuth Credentials (for Calendar)</strong>: Create OAuth 2.0 Client ID credentials to allow n8n to access your calendar on your behalf. You&#x27;ll need to enable the Google Calendar API.</li>
+<li><strong>Gemini API Key</strong>: Enable the Vertex AI API in your Google Cloud project and generate an API key to use the Google Gemini models.</li>
+</ul></li>
+</ul>
+<h3>WhatsApp</h3>
+<ul>
+<li><strong>Meta Business Account</strong>: Required to use the WhatsApp Business Platform.</li>
+<li><strong>WhatsApp Business Platform Account</strong>: You need to set up a business account and connect a phone number to it. This is <strong>different</strong> from the regular WhatsApp or WhatsApp Business app.</li>
+<li><strong>API Credentials</strong>: Get the necessary access tokens and IDs from your Meta for Developers dashboard to connect your business number to n8n.</li>
+</ul>
+<h3>PostgreSQL Database</h3>
+<ul>
+<li><strong>A running PostgreSQL instance</strong>: This can be hosted anywhere (e.g., AWS, DigitalOcean, Supabase). The AI agent needs it to store and retrieve conversation history.</li>
+<li><strong>Database Credentials</strong>: You&#x27;ll need the host, port, user, password, and database name to connect n8n to it.</li>
+</ul>
+<hr>
+<h2>Node-by-Node Explanation</h2>
+<p>The workflow is divided into two distinct logical flows.</p>
+<h3>Flow 1: New Client Intake from JotForm</h3>
+<p>This part triggers when a new client submits your form.</p>
+<ol>
+<li><strong><code>JotForm Trigger</code></strong>
+<ul>
+<li><strong>What it does</strong>: This is the starting point. It automatically runs the workflow whenever a new submission is received for the specified JotForm (<code>Form ID: 252801824783057</code>).</li>
+<li><strong>Prerequisites</strong>: A JotForm account and a created form.</li>
+</ul></li>
+<li><strong><code>Append or update row in sheet</code> (Google Sheets)</strong>
+<ul>
+<li><strong>What it does</strong>: It takes the data from the JotForm submission and adds it to your &quot;Law Client Enquiries&quot; Google Sheet.</li>
+<li><strong>How it works</strong>: It uses the <code>appendOrUpdate</code> operation. It tries to find a row where the &quot;Email Address&quot; column matches the email from the form. If it finds a match, it updates that row; otherwise, it appends a new row at the bottom.</li>
+<li><strong>Prerequisites</strong>: A Google Sheet with the correct headers, shared with your service account.</li>
+</ul></li>
+<li><strong><code>AI Agent</code></strong>
+<ul>
+<li><strong>What it does</strong>: This node crafts the initial welcome message to be sent to the client.</li>
+<li><strong>How it works</strong>: It uses a detailed prompt that defines a persona (&quot;Alex,&quot; a legal intake assistant) and instructs the AI to generate a professional WhatsApp message. It dynamically inserts the client&#x27;s name and service of interest from the Google Sheet data into the prompt.</li>
+<li><strong>Connected Node</strong>: It&#x27;s powered by the <code>Google Gemini Chat Model</code>.</li>
+</ul></li>
+<li><strong><code>Send message</code> (WhatsApp)</strong>
+<ul>
+<li><strong>What it does</strong>: It sends the message generated by the <code>AI Agent</code> to the client.</li>
+<li><strong>How it works</strong>: It takes the client&#x27;s phone number from the data (<code>Phone Number</code> column) and the AI-generated text (<code>output</code> from the AI Agent node) to send the message via the WhatsApp Business API.</li>
+<li><strong>Prerequisites</strong>: A configured WhatsApp Business Platform account.</li>
+</ul></li>
+</ol>
+<hr>
+<h3>Flow 2: AI-Powered Scheduling via WhatsApp</h3>
+<p>This part triggers when the client replies to the initial message.</p>
+<ol>
+<li><strong><code>WhatsApp Trigger</code></strong>
+<ul>
+<li><strong>What it does</strong>: This node listens for incoming messages on your business&#x27;s WhatsApp number. When a client replies, it starts this part of the workflow.</li>
+<li><strong>Prerequisites</strong>: A configured WhatsApp Business Platform account.</li>
+</ul></li>
+<li><strong><code>If</code> node</strong>
+<ul>
+<li><strong>What it does</strong>: It acts as a simple filter. It checks if the incoming message text is empty. If it is (e.g., a status update), the workflow stops. If it contains text, it proceeds to the AI agent.</li>
+</ul></li>
+<li><strong><code>AI Agent1</code></strong>
+<ul>
+<li><strong>What it does</strong>: This is the main conversational brain for scheduling. It handles the back-and-forth chat with the client.</li>
+<li><strong>How it works</strong>: Its prompt is highly detailed, instructing it to act as &quot;Alex&quot; and follow a strict procedure for scheduling. It has access to several &quot;tools&quot; to perform actions.</li>
+<li><strong>Connected Nodes</strong>:
+<ul>
+<li><code>Google Gemini Chat Model1</code>: The language model that does the thinking.</li>
+<li><code>Postgres Chat Memory</code>: Remembers the conversation history with a specific user (keyed by their WhatsApp ID), so the user doesn&#x27;t have to repeat themselves.</li>
+<li><strong>Tools</strong>: <code>Know about the user enquiry</code>, <code>GET MANY EVENTS...</code>, and <code>Create an event</code>.</li>
+</ul></li>
+</ul></li>
+<li><strong>AI Agent Tools (What the AI can <em>do</em>)</strong>
+<ul>
+<li><strong><code>Know about the user enquiry</code> (Google Sheets Tool)</strong>: When the AI needs to know who it&#x27;s talking to, it uses this tool. It takes the user&#x27;s phone number and looks up their original enquiry details in the &quot;Law Client Enquiries&quot; sheet.</li>
+<li><strong><code>GET MANY EVENTS...</code> (Google Calendar Tool)</strong>: When a client suggests a date, the AI uses this tool to check your Google Calendar for any existing events on that day to see if you&#x27;re free.</li>
+<li><strong><code>Create an event</code> (Google Calendar Tool)</strong>: Once a time is agreed upon, the AI uses this tool to create the event in your Google Calendar, adding the client as an attendee.</li>
+</ul></li>
+<li><strong><code>Send message1</code> (WhatsApp)</strong>
+<ul>
+<li><strong>What it does</strong>: Sends the AI&#x27;s response back to the client. This could be a confirmation that the meeting is booked, a question asking for their email, or a suggestion for a different time if the requested slot is busy.</li>
+<li><strong>How it works</strong>: It sends the <code>output</code> text from <code>AI Agent1</code> to the client&#x27;s WhatsApp ID, continuing the conversation.</li>
+</ul></li>
+</ol>
+  </article>
+</main>
+</body>
+</html>
