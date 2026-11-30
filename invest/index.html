@@ -95,16 +95,19 @@
   .blackout { position: fixed; inset: 0; z-index: 60; background: #050607; opacity: 0; pointer-events: none; transition: opacity .25s; }
   .blackout.on { opacity: 1; pointer-events: auto; }
   .blackout { display: grid; place-content: center; gap: 18px; text-align: center; }
-  .blackout .end { opacity: 0; transform: translateY(8px); transition: .4s .2s; display: grid; gap: 18px; justify-items: center; }
+  .blackout .end { opacity: 0; transform: translateY(8px); transition: .4s .2s; display: grid; gap: 10px; justify-items: center; }
   .blackout.on .end { opacity: 1; transform: none; }
-  .blackout h2 { color: #fff; font: 800 clamp(28px, 5vh, 48px)/1.05 var(--display); letter-spacing: -.04em; font-variation-settings: "opsz" 32; }
+  .blackout h2 { margin: 0; text-shadow: 0 0 18px rgba(0,0,0,.95), 0 0 42px rgba(0,0,0,.85), 0 2px 4px rgba(0,0,0,.9); color: #fff; font: 800 clamp(28px, 5vh, 48px)/1.05 var(--display); letter-spacing: -.04em; font-variation-settings: "opsz" 32; }
   .blackout .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .blackout a { font: 700 15px var(--display); text-decoration: none; padding: 12px 22px; border-radius: 99px; }
   .blackout a.home { color: #0B0E10; background: #F2F2F7; }
   .blackout a.home:hover { background: #fff; }
   .blackout a.buy { color: #0B0E10; background: #6CF77A; box-shadow: 0 0 24px rgba(108,247,122,.35); }
-  .blackout a.inv { padding: 0; border-radius: 0; color: #5C6770; font: 500 12px var(--display); text-decoration: underline; text-underline-offset: 3px; }
-  .blackout a.inv:hover { color: #8A96A0; }
+  .blackout a.inv { padding: 0; border-radius: 0; color: #fff; text-shadow: 0 0 10px #000; font: 500 12px var(--display); text-decoration: underline; text-underline-offset: 3px; }
+  .blackout a.inv:hover { color: #CFF6FF; }
+  .blackout a.back { position: absolute; z-index: 2; top: max(16px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+                     display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; color: #fff; background: rgba(0,0,0,.55); }
+  .blackout a.back:hover { background: rgba(0,0,0,.8); }
   .blackout .soon { color: #9FE8FF; font: 600 12px var(--mono); min-height: 1em; }
   .blackout a:focus-visible { outline: 2px solid #9FE8FF; outline-offset: 3px; }
   body.ended .page > :not(.blackout), body.ended .page > :not(.blackout) *, body.ended .page > :not(.blackout) *::before, body.ended .page > :not(.blackout) *::after { animation-play-state: paused !important; }
@@ -112,7 +115,7 @@
   .blackout #lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
   .blackout .end { position: relative; z-index: 1; }
   /* neon tube Pre-order button: unlit glass until it strikes */
-  .blackout a.ntb { --gas: #6CF77A; position: relative; background: transparent; box-shadow: none; color: #9AA6A0; padding: 14px 32px; transition: color .2s, text-shadow .2s; }
+  .blackout a.ntb { --gas: #6CF77A; position: relative; background: transparent; box-shadow: none; color: #9AA6A0; padding: 9px 20px; font-size: 13px; transition: color .2s, text-shadow .2s; }
   .ntb__svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
   .ntb__glass { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-linecap: round; }
   .ntb__lit { opacity: 0; }
@@ -320,7 +323,7 @@
   <header class="brand"><div class="globe" role="img" aria-label="kobe.bot"><span class="wm">kobe.bot</span></div>
     <div class="mb mb-red" style="background-image:url(a/ball-plastic.png)" aria-hidden="true"><span>kobe.bot</span></div></header>
   <div class="lampbox" id="lamp"></div>
-  <div class="blackout" id="blackout"><canvas id="lines" aria-hidden="true"></canvas><div class="end"><h2>That was Kobe.</h2><div class="btns"><a class="home" href="https://kobe.bot/" >← Back home</a><a class="buy ntb" id="ntb" href="#preorder" data-soon><svg class="ntb__svg" id="ntbsvg" aria-hidden="true"></svg><span class="ntb__label">Pre-order Kobe</span></a></div><a class="inv" href="#investors" data-soon>Investors</a><span class="soon" id="soon" role="status"></span></div></div>
+  <div class="blackout" id="blackout"><canvas id="lines" aria-hidden="true"></canvas><a class="back" href="https://kobe.bot/" aria-label="Back to kobe.bot home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><div class="end"><h2>That was Kobe.</h2><div class="btns"><a class="buy ntb" id="ntb" href="#preorder" data-soon><svg class="ntb__svg" id="ntbsvg" aria-hidden="true"></svg><span class="ntb__label">Pre-order Kobe</span></a></div><a class="inv" href="#investors" data-soon>Investors</a><span class="soon" id="soon" role="status"></span></div></div>
   <div class="disco" aria-hidden="true"><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i><i class="glint g4"></i></div>
   <div class="mb mb-snow" style="background-image:url(a/ball-snow.png)" aria-hidden="true"><span>kobe.bot</span></div>
 
