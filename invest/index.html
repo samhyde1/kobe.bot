@@ -100,13 +100,30 @@
   .blackout h2 { color: #fff; font: 800 clamp(28px, 5vh, 48px)/1.05 var(--display); letter-spacing: -.04em; font-variation-settings: "opsz" 32; }
   .blackout .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .blackout a { font: 700 15px var(--display); text-decoration: none; padding: 12px 22px; border-radius: 99px; }
-  .blackout a.home { color: #fff; border: 1px solid #3A4650; }
+  .blackout a.home { color: #0B0E10; background: #F2F2F7; }
+  .blackout a.home:hover { background: #fff; }
   .blackout a.buy { color: #0B0E10; background: #6CF77A; box-shadow: 0 0 24px rgba(108,247,122,.35); }
   .blackout a.inv { padding: 0; border-radius: 0; color: #5C6770; font: 500 12px var(--display); text-decoration: underline; text-underline-offset: 3px; }
-  .blackout a.inv:hover { color: #8A96A0; } .blackout a.home:hover { border-color: #6B7782; }
+  .blackout a.inv:hover { color: #8A96A0; }
   .blackout .soon { color: #9FE8FF; font: 600 12px var(--mono); min-height: 1em; }
   .blackout a:focus-visible { outline: 2px solid #9FE8FF; outline-offset: 3px; }
-  body.ended *, body.ended *::before, body.ended *::after { animation-play-state: paused !important; }
+  body.ended .page > :not(.blackout), body.ended .page > :not(.blackout) *, body.ended .page > :not(.blackout) *::before, body.ended .page > :not(.blackout) *::after { animation-play-state: paused !important; }
+  /* shader lines behind the end screen */
+  .blackout #lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .blackout .end { position: relative; z-index: 1; }
+  /* neon tube Pre-order button: unlit glass until it strikes */
+  .blackout a.ntb { --gas: #6CF77A; position: relative; background: transparent; box-shadow: none; color: #9AA6A0; padding: 14px 32px; transition: color .2s, text-shadow .2s; }
+  .ntb__svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .ntb__glass { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-linecap: round; }
+  .ntb__lit { opacity: 0; }
+  .ntb:hover .ntb__lit, .ntb:focus-visible .ntb__lit, .ntb.lit .ntb__lit { opacity: 1; animation: ntb-strike .9s linear; }
+  .ntb__bloom { fill: none; stroke: var(--gas); stroke-width: 11; opacity: .35; filter: blur(6px); stroke-linecap: round; }
+  .ntb__gas { fill: none; stroke: var(--gas); stroke-width: 3.2; stroke-linecap: round; }
+  .ntb__core { fill: none; stroke: #F4FFF6; stroke-width: 1.1; opacity: .85; stroke-linecap: round; }
+  .ntb__shine { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 1; stroke-dasharray: 22 600; }
+  .ntb__cap { fill: #2A2F33; }
+  .blackout a.ntb:hover, .blackout a.ntb:focus-visible, .blackout a.ntb.lit { color: #EFFFF2; text-shadow: 0 0 8px var(--gas), 0 0 18px rgba(108,247,122,.5); animation: ntb-strike .9s linear; }
+  @keyframes ntb-strike { 0% { opacity: 0; } 8% { opacity: 1; } 14% { opacity: .15; } 22% { opacity: .9; } 30% { opacity: .25; } 42% { opacity: 1; } 52% { opacity: .7; } 60%, 100% { opacity: 1; } }
 
   /* industry word + one line */
   .head { text-align: center; }
@@ -303,7 +320,7 @@
   <header class="brand"><div class="globe" role="img" aria-label="kobe.bot"><span class="wm">kobe.bot</span></div>
     <div class="mb mb-red" style="background-image:url(a/ball-plastic.png)" aria-hidden="true"><span>kobe.bot</span></div></header>
   <div class="lampbox" id="lamp"></div>
-  <div class="blackout" id="blackout"><div class="end"><h2>That was Kobe.</h2><div class="btns"><a class="home" href="https://kobe.bot/" >← Back home</a><a class="buy" href="#preorder" data-soon>Pre-order Kobe</a></div><a class="inv" href="#investors" data-soon>Investors</a><span class="soon" id="soon" role="status"></span></div></div>
+  <div class="blackout" id="blackout"><canvas id="lines" aria-hidden="true"></canvas><div class="end"><h2>That was Kobe.</h2><div class="btns"><a class="home" href="https://kobe.bot/" >← Back home</a><a class="buy ntb" id="ntb" href="#preorder" data-soon><svg class="ntb__svg" id="ntbsvg" aria-hidden="true"></svg><span class="ntb__label">Pre-order Kobe</span></a></div><a class="inv" href="#investors" data-soon>Investors</a><span class="soon" id="soon" role="status"></span></div></div>
   <div class="disco" aria-hidden="true"><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i><i class="glint g4"></i></div>
   <div class="mb mb-snow" style="background-image:url(a/ball-snow.png)" aria-hidden="true"><span>kobe.bot</span></div>
 
@@ -510,6 +527,40 @@
     $('d6').classList.add('on'); stop(); await sleep(1300);
   }
   // after about a minute the slate ball flies at the camera and sends you back to the start
+  // neon tube: a pill-shaped glass tube with its two electrodes meeting at a gap underneath
+  function neonTube() {
+    const btn = $('ntb'), w = btn.offsetWidth, h = btn.offsetHeight, I = 4, G = 14, r = h / 2 - I;
+    const x0 = I + r, x1 = w - I - r, cx = w / 2, b = h - I, t = I;
+    const d = `M ${cx + G / 2} ${b} H ${x1} A ${r} ${r} 0 0 0 ${x1} ${t} H ${x0} A ${r} ${r} 0 0 0 ${x0} ${b} H ${cx - G / 2}`;
+    const svg = $('ntbsvg'); svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = `<path class="ntb__glass" d="${d}"/><g class="ntb__lit"><path class="ntb__bloom" d="${d}"/><path class="ntb__gas" d="${d}"/><path class="ntb__core" d="${d}"/></g>` +
+      `<path class="ntb__shine" d="${d}"/><rect class="ntb__cap" x="${cx + G / 2 - 1}" y="${b - 2.5}" width="5" height="5" rx="1.2"/><rect class="ntb__cap" x="${cx - G / 2 - 4}" y="${b - 2.5}" width="5" height="5" rx="1.2"/>`;
+  }
+  // shader lines: glowing rings drifting out, drawn on the GPU behind the end screen
+  function shaderLines() {
+    const cv = $('lines'), gl = cv.getContext('webgl'); if (!gl) return;
+    const vs = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
+    const fs = `precision highp float; uniform vec2 resolution; uniform float time;
+      float random(in float x){ return fract(sin(x)*1e4); }
+      void main(void){
+        vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) / min(resolution.x, resolution.y);
+        vec2 m = vec2(4.0, 2.0); vec2 sz = vec2(256.0, 256.0);
+        uv.x = floor(uv.x * sz.x / m.x) / (sz.x / m.x); uv.y = floor(uv.y * sz.y / m.y) / (sz.y / m.y);
+        float t = time * 0.06 + random(uv.x) * 0.4; float lw = 0.0008; vec3 c = vec3(0.0);
+        for (int j = 0; j < 3; j++) for (int i = 0; i < 5; i++)
+          c[j] += lw * float(i * i) / abs(fract(t - 0.01 * float(j) + float(i) * 0.01) - length(uv));
+        gl_FragColor = vec4(c[2], c[1], c[0], 1.0);
+      }`;
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uR = gl.getUniformLocation(pr, 'resolution'), uT = gl.getUniformLocation(pr, 'time');
+    let time = 1;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = innerWidth * d; cv.height = innerHeight * d; gl.viewport(0, 0, cv.width, cv.height); };
+    size(); addEventListener('resize', size);
+    (function draw() { time += 0.05; gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, time); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(draw); })();
+  }
   // the period on the word showing grows into a black ball and flies at you
   async function flyHome() {
     const dot = document.querySelectorAll('#words .dot')[curN - 1], r = dot.getBoundingClientRect();
@@ -518,13 +569,15 @@
     document.body.appendChild(ball); dot.style.visibility = 'hidden'; void ball.offsetWidth;
     ball.style.transform = `translate(${innerWidth / 2 - (r.left + r.width / 2)}px, ${innerHeight / 2 - r.bottom}px) scale(${Math.ceil(2.4 * Math.max(innerWidth, innerHeight) / size)})`;
     await sleep(800); $('blackout').classList.add('on'); await sleep(250);
-    ball.remove(); document.body.classList.add('ended');   // freeze: the page rests on the two buttons
+    ball.remove(); document.body.classList.add('ended');   // freeze: the page rests on the end screen
+    neonTube(); shaderLines(); setTimeout(() => $('ntb').classList.add('lit'), 700);
     await new Promise(() => {});
   }
   (function puffs() {   // one or two puffs a minute, at random moments
     setTimeout(() => { const g = document.querySelector('.globe'); g.classList.remove('puff'); void g.offsetWidth; g.classList.add('puff'); puffs(); }, 25000 + Math.random() * 20000);
   })();
   (async function loop() {
+    if (location.hash === '#end') { await sleep(1200); await flyHome(); }   // jump straight to the end screen
     let start = performance.now();
     for (;;) {
       for (const scene of [markets1, travel2, construction3, insurance4, intelligence5, realestate6]) {
