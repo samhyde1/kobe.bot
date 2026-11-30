@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browse Intel: Find your next automation.</title>
+<meta name="description" content="Choose an industry. Find your workflow. Make it yours.">
+<style>
+  :root {
+    --bg: #f4f5f8;
+    --ink: #0b0d12;
+    --muted: #8b8e97;
+    --body: #4a4d55;
+    --line: #dcdee4;
+    --card: #e6e8ed;
+    --pad: clamp(20px, 6vw, 80px);
+    --gap: 20px;
+    --per-row: 5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: 20px var(--pad) 96px; }
+
+  /* Header */
+  .eyebrow { margin: 0 0 22px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  h1 {
+    margin: 0;
+    font-size: clamp(44px, 6.2vw, 78px);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+  }
+  h1 span { display: block; }
+  h1 .second { color: var(--muted); }
+  .lede { margin: 26px 0 0; font-size: 18px; color: var(--body); letter-spacing: -0.01em; }
+
+  /* Controls */
+  .controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-top: 36px;
+  }
+  .search {
+    flex: 1 1 auto; max-width: 520px; height: 48px;
+    padding: 0 22px;
+    background: transparent;
+    border: 1px solid var(--line); border-radius: 999px;
+    font-size: 16px; letter-spacing: -0.01em;
+    outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .search::placeholder { color: #6f727b; }
+  .search:hover { border-color: #c3c6ce; }
+  .search:focus { border-color: var(--ink); }
+  .search::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .toggle {
+    flex: 0 0 auto; display: flex; padding: 3px;
+    border: 1px solid var(--line); border-radius: 999px;
+  }
+  .toggle button, .chip {
+    border: 0; background: transparent; border-radius: 999px;
+    font-size: 14px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
+  }
+  .toggle button { height: 44px; padding: 0 22px; }
+  .toggle button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 38px; }
+  .chip { height: 38px; padding: 0 18px; border: 1px solid var(--line); }
+  .chip:hover { border-color: #c3c6ce; }
+  .chip[aria-pressed="true"] { border-color: var(--ink); }
+
+  /* Collections */
+  .collection { margin-top: 64px; }
+  .collection-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  h2 { margin: 0; font-size: clamp(26px, 2.6vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -0.035em; }
+  .collection-sub { margin: 10px 0 0; font-size: 14px; color: #6a6d76; }
+  .arrows { flex: 0 0 auto; display: flex; gap: 8px; }
+  .arrow {
+    width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line); border-radius: 50%;
+    background: #fff; font-size: 18px; line-height: 1;
+  }
+  .arrow:hover:not(:disabled) { border-color: var(--ink); }
+  .arrow:disabled { opacity: 0.35; cursor: default; }
+
+  .row {
+    display: flex; gap: var(--gap); margin-top: 22px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .row::-webkit-scrollbar { display: none; }
+  .row .card {
+    flex: 0 0 calc((100% - (var(--per-row) - 1) * var(--gap)) / var(--per-row));
+    scroll-snap-align: start;
+  }
+
+  .grid {
+    display: grid; margin-top: 56px;
+    grid-template-columns: repeat(var(--per-row), minmax(0, 1fr));
+    gap: 36px var(--gap);
+  }
+
+  /* Cards */
+  .card { display: block; min-width: 0; color: inherit; text-decoration: none; }
+  .shot {
+    position: relative; display: block; overflow: hidden;
+    aspect-ratio: 3 / 4; border-radius: 12px; background: var(--card);
+  }
+  .shot img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform 0.5s ease;
+  }
+  .card:hover .shot img { transform: scale(1.03); }
+  .view {
+    position: absolute; left: 12px; bottom: 14px;
+    padding: 6px 11px; border-radius: 999px;
+    background: #fff; font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  .card-title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin: 14px 0 0; font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em;
+  }
+  .card-sub {
+    display: block; margin-top: 6px; font-size: 12px; color: #6a6d76;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .empty { margin: 72px 0 0; font-size: 18px; color: var(--body); }
+
+  @media (max-width: 1180px) { :root { --per-row: 4; } }
+  @media (max-width: 900px)  { :root { --per-row: 3; } }
+  @media (max-width: 640px) {
+    :root { --per-row: 2; --gap: 12px; }
+    .page { padding-top: 16px; padding-bottom: 64px; }
+    .lede { margin-top: 18px; font-size: 16px; }
+    .controls { flex-direction: column; align-items: stretch; margin-top: 28px; }
+    .search { max-width: none; flex: 0 0 48px; }
+    .toggle button { flex: 1 1 0; }
+    /* chips and collection rows scroll sideways, edge to edge */
+    .chips, .row {
+      margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad));
+      padding-left: var(--pad); padding-right: var(--pad);
+      scroll-padding-left: var(--pad);
+    }
+    .chips { flex-wrap: nowrap; overflow-x: auto; margin-top: 24px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; }
+    .collection { margin-top: 44px; }
+    /* a sliver of the next card shows that the row scrolls */
+    .row .card { flex-basis: 62%; }
+    .arrow { width: 38px; height: 38px; }
+    .grid { margin-top: 36px; gap: 26px var(--gap); }
+    .card-title { font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row { scroll-behavior: auto; }
+    .shot img { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="eyebrow">Our Automation Selections</p>
+  <h1><span>Browse Intel</span><span class="second">Find your next automation.</span></h1>
+  <p class="lede">Choose an industry. Find your workflow. Make it yours.</p>
+
+  <div class="controls">
+    <input class="search" id="search" type="search" autocomplete="off" spellcheck="false"
+           placeholder="Search intel: try roofing or insurance" aria-label="Search intel">
+    <div class="toggle" role="group" aria-label="Layout">
+      <button type="button" data-view="collections" aria-pressed="true">Collections</button>
+      <button type="button" data-view="all" aria-pressed="false">Explore all</button>
+    </div>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="Industry"></div>
+
+  <div id="collections"></div>
+  <div id="grid" class="grid" hidden></div>
+  <p id="empty" class="empty" role="status" hidden></p>
+</main>
+
+<!--
+  Product data, generated straight from shop/_data/products.json (that file is untouched).
+  One row per product, in file order: [id, title, industry, n8nCategories]
+  Regenerate with:  jq -c '.[] | [.id, .title, .industry, .n8nCategories]' shop/_data/products.json
+
+  Slugs are worked out from the title by slugify() below. The same rule for _build.py:
+
+    import re, unicodedata
+    def slugify(title):
+        s = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
+        s = re.sub(r"['’]", "", s.lower()).replace("&", " and ")
+        return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+  All 159 current titles give a different slug, so no tie-breaker is needed yet.
+-->
+<script id="products" type="application/json">[
+["15932","Recover failed Stripe payments with HighLevel, Gmail and Google Calendar","B2B Sales",["CRM"]],
+["15984","Score leads and send WhatsApp proposals with Gemini, HighLevel and Redis","B2B Sales",["Lead Generation","AI Chatbot"]],
+["22519","Send aurora visibility alerts with NOAA, Open-Meteo and Slack","Security & IT",["Miscellaneous"]],
+["22520","Register warranties and send SMS reminders with Google Sheets and Twilio","Insurance",["Document Extraction"]],
+["22757","Predict port demurrage risk with Google Sheets, Gemini Flash and Slack","Logistics",["Market Research","AI Summarization"]],
+["23278","Estimate compressed air leak costs with ThingsBoard, Google Sheets and Gemini","Manufacturing & Industrial",["Engineering","AI Summarization"]],
+["23432","Reconcile pallet deposits and asset variances with Odoo, HighLevel and Sheets","Manufacturing & Industrial",["Document Extraction"]],
+["19983","Generate site feasibility and risk reports with Google Gemini and Slack","Real Estate",["Market Research","AI Summarization"]],
+["20431","Investigate fuel tank variances with Google Sheets, Gemini, and Slack","Manufacturing & Industrial",["Document Extraction","AI Summarization"]],
+["21200","Flag at-risk supplier deliveries with Google Sheets and Slack alerts","Manufacturing & Industrial",["Document Extraction","AI Summarization"]],
+["21536","Route webinar leads to sales with Google Sheets, Google Gemini, and Slack","B2B Sales",["Lead Generation","AI Summarization"]],
+["22050","Audit student grades and generate PDF report cards with Google Sheets and Slack","Education",["Document Extraction"]],
+["22522","Detect campus energy leaks with Google Sheets, Google Calendar and Gemini","Manufacturing & Industrial",["Engineering","AI Summarization"]],
+["22524","Send HAB early warnings and exposure reports with NOAA ERDDAP, Open-Meteo and Gmail","Security & IT",["Document Extraction"]],
+["22525","Report dead stock and pricing opportunities with Shopify and Google Sheets","Retail & E-commerce",["Document Extraction"]],
+["17802","Route critical out-of-office emails with Gmail, Gemini, Slack and Sheets","HR & Teams",["Ticket Management","AI Summarization"]],
+["18805","Screen CVs for hidden prompt injections with Gemini, Google Drive, Sheets, and Telegram","HR & Teams",["HR","AI Summarization"]],
+["19267","Track probation reviews and decisions with Slack and Google Sheets","HR & Teams",["HR"]],
+["19502","Score tenant churn risk with Google Sheets, Gemini, Gmail and Slack","Real Estate",["CRM","AI Summarization"]],
+["19693","Score and email cleaning quotes from JotForm with Gemini and Google Sheets","Specialty Trades",["Lead Generation","AI Summarization"]],
+["19962","Triage construction incident photos with Gemini, Slack, and Google Sheets","Specialty Trades",["Document Extraction","AI Summarization"]],
+["19963","Triage parent incident reports with Google Gemini, Sheets, Slack and WhatsApp","Education",["Ticket Management","AI Summarization"]],
+["20427","Triage watch repair requests with Google Gemini, HighLevel, Sightengine and Gmail","Insurance",["CRM","AI Summarization"]],
+["20665","Optimize dead shelf products with Google Sheets, Google Gemini and Slack","Retail & E-commerce",["CRM","AI Summarization"]],
+["20666","Flag anomalous B2B orders with Google Sheets, Gemini, and Slack","B2B Sales",["CRM","AI Summarization"]],
+["20689","Flag B2B churn-risk orders from Google Sheets with Gemini and Slack alerts","B2B Sales",["CRM","AI Summarization"]],
+["20958","Detect revenue leakage and send AI-powered recovery follow-ups via Gmail and Slack","B2B Sales",["Invoice Processing","AI Summarization"]],
+["21202","Generate live sales demo briefings from HubSpot, web research, Slack and Sheets with Gemini","B2B Sales",["CRM","AI RAG"]],
+["21535","Investigate Sentry incidents with Google Gemini, Postgres, GitHub and Slack","Security & IT",["DevOps","AI RAG"]],
+["21683","Triage Shopify refund and fraud requests with Gemini, Sightengine, Jira and Slack","Retail & E-commerce",["Ticket Management","AI Summarization"]],
+["22047","Triage PHP security advisories with GitHub, Gemini, Jira, Slack and Sheets","Security & IT",["SecOps","AI Summarization"]],
+["17772","Manage PTO requests and emoji approvals with Slack, Gemini, and Google","HR & Teams",["HR","AI Summarization"]],
+["19381","Qualify roofing leads and send WhatsApp icebreakers with Gemini and Sheets","Specialty Trades",["Lead Generation","AI Summarization"]],
+["19724","Qualify event venue leads from Gmail with Gemini, HighLevel, Sheets and Slack","B2B Sales",["Lead Generation","AI Summarization"]],
+["19811","Negotiate car purchase quotes with Gemini, Gmail, and Google Sheets","Insurance",["Lead Nurturing","AI Chatbot"]],
+["19959","Triage apartment turnovers with Google Sheets, Gemini, Gmail and Slack","Real Estate",["Document Extraction","AI Summarization"]],
+["19960","Triage car accident claims with Google Sheets, Slack, Gemini and forms","Insurance",["Document Extraction","AI Summarization"]],
+["20428","Dispatch and track cold-chain incidents with Google Sheets, Twilio, and Gmail","Manufacturing & Industrial",["Ticket Management"]],
+["20618","Triage pharmacy expiry actions with Google Sheets, Slack, Gmail and Gemini","Medical",["Document Extraction","AI Summarization"]],
+["20842","Diagnose customer churn risk from PostgreSQL data with Gemini and Slack alerts","B2B Sales",["CRM","AI Summarization"]],
+["21642","Diagnose solar production losses with SolarEdge, Open-Meteo, Gemini, Postgres, Jira and Slack","Specialty Trades",["Engineering","AI Summarization"]],
+["18546","Analyze lost deal reasons from GoHighLevel conversations with Google Gemini","B2B Sales",["CRM","AI Summarization"]],
+["19657","Track new UK government tenders to Google Sheets with Slack alerts","B2B Sales",["Market Research"]],
+["20429","Generate pool service visit reports with Google Sheets, Gemini, Gmail, Slack, and Telegram","Specialty Trades",["Document Extraction","AI Summarization"]],
+["20430","Triage irrigation incidents with Google Gemini, Open-Meteo, and Slack alerts","Specialty Trades",["Ticket Management","AI Summarization"]],
+["20841","Plan solar revenue recovery visits with Google Sheets, Gemini and WhatsApp","Specialty Trades",["CRM","AI RAG"]],
+["21537","Triage hospital FHIR observations with Google Gemini, Google Sheets, and Slack","Medical",["Ticket Management","AI Summarization"]],
+["17004","Calculate Shopify variant prices from Google Sheets with Slack approvals","Retail & E-commerce",["CRM"]],
+["19066","Route weather-based delivery holds with Open-Meteo, Gemini, Postgres, and ServiceNow","Logistics",["Project Management","AI Summarization"]],
+["19655","Generate Angi roofing contractor leads with Apify, SerpApi, Hunter and Google Sheets","Specialty Trades",["Lead Generation"]],
+["19961","Rescue at-risk gym members using Google Sheets, Gemini, and Twilio SMS","Medical",["Lead Nurturing","AI Chatbot"]],
+["20433","Triage construction project risk with Google Sheets, Open-Meteo, Gemini, and Gmail","Specialty Trades",["Project Management","AI Summarization"]],
+["20894","Route contact form leads to HighLevel CRM and Slack with JEV AI","B2B Sales",["Lead Generation","AI Summarization"]],
+["21201","Rescue at-risk HubSpot deals using Google Gemini and Slack reports","B2B Sales",["CRM","AI Chatbot"]],
+["22048","Optimize ASO keywords and app copy with Gemini, Apify, Google Sheets and Slack","SEO / Generative Engine Optimization",["Market Research","AI Summarization"]],
+["22521","Send insurance renewal and claim outreach with Gemini, WhatsApp and Twilio","Insurance",["Lead Nurturing","AI Summarization"]],
+["17572","Send daily GitHub trending repo alerts to Slack","Security & IT",["Market Research"]],
+["20426","Triage elevator complaints and manage tickets with Google Sheets and Gemini","Real Estate",["Ticket Management","AI Summarization"]],
+["22641","Score and alert retail footfall opportunities with BestTime, Open-Meteo and Gemini","Retail & E-commerce",[]],
+["18806","Monitor website changes with Google Sheets, Gemini, and Telegram alerts","SEO / Generative Engine Optimization",["Market Research","AI Summarization"]],
+["17349","Score AQI health risks with Open-Meteo, AirNow, Gemini, WhatsApp, SMS and Slack","Medical",["Document Extraction","AI Summarization"]],
+["17351","Generate company due diligence PDFs with Google Gemini, SEC EDGAR, Serper and Gmail","B2B Sales",["Market Research","AI Summarization"]],
+["17192","Send and track Slack invoice requests with Gemini, Google Sheets and Gmail","Financial",["Invoice Processing","AI Chatbot"]],
+["18585","Plan Telegram trip itineraries with Google Gemini and SerpAPI","Hospitality & Travel",[]],
+["19400","Screen and triage job applications with Gemini, Google Sheets, Slack and Gmail","HR & Teams",["HR","AI Summarization"]],
+["19656","Sync dental leads from Apify Google Maps to HighLevel CRM opportunities","B2B Sales",["Lead Generation"]],
+["19659","Find and analyze salvage car deals with Apify, Google Sheets and Gemini","Insurance",["Market Research","AI Summarization"]],
+["19518","Qualify property leads on WhatsApp with Google Sheets, Gemini, and HighLevel","Real Estate",["Lead Nurturing","AI Chatbot"]],
+["16710","Send multi-carrier shipping quotes via WhatsApp with Gemini and ShipEngine","Logistics",["Lead Nurturing","AI Chatbot"]],
+["17727","Clone and replay WhatsApp voice notes with Fish Audio, FreeConvert, and Sheets","AI Assistants",["Content Creation","AI Chatbot"]],
+["17948","Alert crop scouts to wind-driven pest threats with GBIF, Gemini, and Slack","Specialty Trades",["Market Research","AI Summarization"]],
+["21019","Audit sales payment follow-ups with HighLevel, Stripe, Gemini and Slack","B2B Sales",["Lead Nurturing","AI Summarization"]],
+["16473","Manage inventory reorders with Google Sheets, Slack, and Gmail","Manufacturing & Industrial",["CRM"]],
+["17723","Convert WhatsApp video to transcripts and /tts text to voice with Gemini","AI Assistants",["Support Chatbot","Multimodal AI"]],
+["17729","Alert on at-risk nursery plants with OpenWeather, Google Sheets, Gemini, and Slack","Specialty Trades",["Engineering","AI Summarization"]],
+["18587","Review employee overtime compliance with Google Sheets, GPT-4o-mini, and Gmail","HR & Teams",["HR","AI Summarization"]],
+["19116","Debounce and buffer WhatsApp AI replies with Redis and Google Gemini","AI Assistants",["Support Chatbot","AI Chatbot"]],
+["19812","Collect student absence reasons via WhatsApp, Google Sheets, Gemini, and Redis","Education",["Ticket Management","AI Chatbot"]],
+["16337","Summarize sales calls into GoHighLevel notes with Deepgram, Gemini, and Sheets","B2B Sales",["CRM","AI Summarization"]],
+["16517","Qualify Product Hunt leads with Google Gemini, Apify, and Google Sheets","B2B Sales",["Lead Generation","AI Summarization"]],
+["19450","Triage stale property listings with Google Sheets, Gemini, and Slack","Real Estate",["CRM","AI Summarization"]],
+["17574","Monitor competitor funding with Apify, Google Gemini, Google Sheets and Slack","B2B Sales",["Market Research","AI Summarization"]],
+["15917","Send smart lock PINs for Apaleo reservations with Seam, Gmail, and Twilio","Real Estate",["Miscellaneous"]],
+["18804","Send daily AI crypto morning brief with CoinGecko, Google Gemini and Telegram","Financial",["Crypto Trading","AI Summarization"]],
+["18828","Detect recurring ServiceNow incidents with Google Gemini and Slack","Security & IT",["Ticket Management","AI Summarization"]],
+["18509","Log Telegram client updates to Notion and Google Sheets with Gemini","HR & Teams",["Project Management","AI Summarization"]],
+["19026","Sync Cal.com no-show appointments with HighLevel CRM, WhatsApp, and Google Sheets","B2B Sales",["CRM"]],
+["23082","Classify industrial waste and route vendors with Gemini and Google Sheets","Manufacturing & Industrial",["Document Extraction","AI Summarization"]],
+["16525","Find LinkedIn engagement opportunities with Apify, Gemini, Google Sheets and Slack","B2B Sales",["Lead Generation","AI Summarization"]],
+["22642","Assess and alert flood risk with Sentinel-1 SAR, Open-Meteo and Gemini","Security & IT",[]],
+["17949","Classify Gmail with Google Gemini, label messages, and log triage to Sheets","AI Assistants",["Ticket Management","AI Summarization"]],
+["18286","Track receipt expenses from Telegram using Google Gemini and Google Sheets","Financial",["Invoice Processing","AI Chatbot"]],
+["18511","Create realistic exam study plans via Telegram with Gemini and Google Sheets","Education",["Personal Productivity","AI Chatbot"]],
+["22051","Route and close school admissions leads with Gmail, HighLevel, Gemini and Sheets","Education",["Lead Generation","AI Chatbot"]],
+["16496","Track Slack EOD updates and post executive summaries with Google Sheets and Gemini","HR & Teams",["Project Management","AI Summarization"]],
+["16913","Send monthly real estate market summaries to Slack with Supabase and Rentcast","Real Estate",["Market Research"]],
+["18320","Handle order tracking and FAQ requests with Telegram, Gemini, and Google Sheets","Retail & E-commerce",["Support Chatbot","AI Chatbot"]],
+["18508","Triage security vulnerability alerts with NVD, Gemini, Supabase, and Jira","Security & IT",["SecOps","AI Summarization"]],
+["17738","Track crypto price crashes with CoinGecko, Marketaux, Google Gemini and Slack","Financial",["Crypto Trading","AI Summarization"]],
+["19380","Analyze URL phishing risk with VirusTotal, Safe Browsing, Gemini, and Slack","Security & IT",["SecOps","AI Summarization"]],
+["20453","Score Immoweb real estate deals with Gemini and log to Sheets and Slack","Real Estate",["Market Research","AI Summarization"]],
+["18860","Predict SLA breach risk and escalate ServiceNow incidents with Slack alerts","Security & IT",["Ticket Management","AI Summarization"]],
+["21249","Qualify Facebook leads and run WhatsApp outreach with GoHighLevel, Redis and Gemini","B2B Sales",["Lead Nurturing","AI Chatbot"]],
+["16719","Route medical equipment form leads to Google Sheets and Slack","Medical",["Lead Generation"]],
+["16912","Upscale and watermark real estate photos with Google Drive, Gemini, and Sheets","Real Estate",["Content Creation","Multimodal AI"]],
+["17350","Send weekly retail-focused Google Trends summaries with Gemini and Slack","SEO / Generative Engine Optimization",["Market Research","AI Summarization"]],
+["16914","Send monthly rent and sales market updates to Slack with Rentcast and Supabase","Real Estate",["Market Research","AI Summarization"]],
+["20737","Qualify B2B B2B leads with Google Sheets, Jev AI, Slack, WhatsApp and Gmail","B2B Sales",["Lead Generation","AI Summarization"]],
+["23192","Process Gmail invoices into QuickBooks bills with Gemini, Slack and Sheets","Financial",[]],
+["18287","Find and rank job listings from Adzuna and Remotive via Telegram with Gemini and Sheets","HR & Teams",["Personal Productivity","AI Chatbot"]],
+["17478","Track daily LLM brand visibility with Gemini, Groq, OpenRouter, Sheets and Slack","SEO / Generative Engine Optimization",["Market Research","AI Summarization"]],
+["16214","Parse WhatsApp invoice images with Gemini and sync payments to HubSpot and Slack","Financial",["Invoice Processing","AI Summarization"]],
+["16566","Transcribe and analyze sales meetings with Deepgram, Gemini, GHL, Slack & Gmail","B2B Sales",["Document Extraction","AI Summarization"]],
+["16911","Handle real estate SMS inquiries with Twilio, Google Sheets, Gemini, and Calendar","Real Estate",["Support Chatbot","AI Chatbot"]],
+["16711","Manage gym check-ins and subscriptions with Supabase, Google Sheets, and QR codes","Medical",["Miscellaneous"]],
+["18001","Summarize daily news into a Telegram Telegram digest with Gemini and Sheets","AI Assistants",["Content Creation","AI Summarization"]],
+["9320","Get real-time international space station visibility alerts with N2YO and Telegram","Security & IT",["Personal Productivity"]],
+["18285","Book and remind appointments via Telegram with Google Gemini and Google Calendar","AI Assistants",["Support Chatbot","AI Chatbot"]],
+["14255","Create YouTube SEO metadata and thumbnails from Google Drive videos with Gemini, LemonFox and upload-post","SEO / Generative Engine Optimization",["Content Creation","Multimodal AI"]],
+["17576","Onboard new clients via forms with Google Sheets, Drive, Notion and Gmail","B2B Sales",["CRM"]],
+["7070","Automate Zillow property search with budget filtering to Google Sheets","Real Estate",["Market Research"]],
+["7024","Automate weekly US trademark reports with USPTO API and Google Drive CSV export","Legal",["Market Research"]],
+["15104","Triage HVAC issues and AI diagnosis with Gemini Vision, GoHighLevel and WhatsApp","Specialty Trades",["Ticket Management","AI Summarization"]],
+["16385","Quote freight shipments via WhatsApp with Google Gemini, HighLevel, and Warp","Logistics",["Lead Nurturing","AI Chatbot"]],
+["7473","Monitor brand reputation for negative PR on Reddit with Gemini + LangChain + Sheets","SEO / Generative Engine Optimization",["AI Summarization","Multimodal AI"]],
+["18507","Analyze YouTube channel performance with Telegram, Google Sheets, and Gemini","SEO / Generative Engine Optimization",["Market Research","AI Summarization"]],
+["16713","Schedule and manage pet clinic visits with WhatsApp, Gemini, and HighLevel","Medical",["Support Chatbot","AI Chatbot"]],
+["16173","Score leads and send WhatsApp proposals with Gemini, HighLevel and Apify","B2B Sales",["Lead Generation","AI Chatbot"]],
+["10772","Automate rental agreements with BoldSign, Google Sheets & Gemini AI","Real Estate",["Document Extraction","AI Chatbot"]],
+["9655","Automate bug reports with Gemini AI: Jotform to GitHub with Telegram alerts","Security & IT",["Ticket Management","AI Chatbot"]],
+["17382","Complete Google Tasks from GitHub commits with Gemini, Slack, and Sheets","HR & Teams",["Project Management","AI Summarization"]],
+["6079","Reddit freelance job monitor with Google Sheets tracking and Telegram alerts","B2B Sales",["Lead Generation"]],
+["9611","AI-powered NDA review & instant alert system - Jotform, Gemini, Telegram","Legal",["Document Extraction","AI Summarization"]],
+["17190","Send WhatsApp booking links for Facebook leads with Sheets, Redis, and Cal.com","B2B Sales",["Lead Nurturing"]],
+["15598","Trigger HVAC upsell campaigns from weather data and handle bookings with GoHighLevel, WhatsApp, WeatherAPI and Gemini","Specialty Trades",["Lead Nurturing","AI Chatbot"]],
+["6364","Reddit to Google Sheets: tracking freelance/job leads","B2B Sales",["Lead Generation"]],
+["17573","Send AI travel quotations via WhatsApp with Gemini, Google Sheets and Docs","Hospitality & Travel",["Lead Nurturing","AI Chatbot"]],
+["17830","Track flight prices with Apify Google Flights, Google Sheets, and Telegram","Hospitality & Travel",["Crypto Trading"]],
+["13145","Automate employee onboarding and Google Workspace account creation with Gmail, Google Sheets, PDFBro and Google Gemini","HR & Teams",["HR","AI Summarization"]],
+["5603","Automated stale user re-engagement system with Supabase, Google Sheets & Gmail","AI Assistants",["Social Media"]],
+["15777","Book HVAC service appointments via WhatsApp with GoHighLevel and Gemini","Specialty Trades",["Support Chatbot","AI Chatbot"]],
+["18025","Analyze YouTube comments and generate video ideas with Gemini and Telegram","SEO / Generative Engine Optimization",["Market Research","AI Summarization"]],
+["9582","Automated post-purchase product delivery & upsell with Jotform,  GDrive, Gemini","B2B Sales",["Lead Nurturing","AI Chatbot"]],
+["6406","Automate patient intake & symptom triage with AI, Cal.com and Google Services","Medical",["Support Chatbot","AI Summarization"]],
+["16712","Run a hotel WhatsApp concierge using Google Gemini and Google Sheets","Hospitality & Travel",["Support Chatbot","AI Chatbot"]],
+["9592","Automate internal complaint resolution with Jotform, Gemini AI & Google Sheets","AI Assistants",["Ticket Management","AI Summarization"]],
+["8865","Build a knowledge-based WhatsApp assistant with RAG, Gemini, Supabase & Google Docs","AI Assistants",["Internal Wiki","AI RAG"]],
+["6652","Plan travel itineraries with Gemini AI, live Amadeus flights, and Airbnb stays","Hospitality & Travel",["Personal Productivity","AI Chatbot"]],
+["17051","Generate and score Google Maps leads with Gemini, Apify, and Google Sheets","B2B Sales",["Lead Generation","AI Chatbot"]],
+["5702","🚀 Automated Stripe payment recovery: track failures & follow-up emails","B2B Sales",["Invoice Processing"]],
+["7188","RAG-powered AI voice customer support agent (Supabase + Gemini + ElevenLabs)","AI Assistants",["Support Chatbot","Multimodal AI"]],
+["5815","Automated inventory management with Airtable PO creation & supplier emails","Manufacturing & Industrial",["Document Extraction"]],
+["14254","Query Databricks data and SQL insights via Slack with Gemini AI agent","Security & IT",["Document Extraction","AI Chatbot"]],
+["15103","Recover missed calls and book HVAC appointments with GoHighLevel, Twilio, Gemini","Specialty Trades",["Lead Nurturing","AI Chatbot"]],
+["9577","Automate freelance project intake with custom proposals using Jotform & Gemini","B2B Sales",["Lead Nurturing","AI Chatbot"]],
+["5936","Personalized hotel reward emails for high-spenders with Salesforce, Gemini AI & Brevo","Hospitality & Travel",["Social Media","Multimodal AI"]],
+["9626","Build a knowledge base chatbot with Jotform, RAG Supabase, Together AI & Gemini","AI Assistants",["Internal Wiki","AI RAG"]],
+["5680","RAG chatbot with Supabase + TogetherAI + Openrouter","AI Assistants",["Internal Wiki","AI RAG"]],
+["9383","Automated law firm lead management & scheduling with AI, Jotform & Calendar","Legal",["Lead Nurturing","AI Chatbot"]]
+]</script>
+<script>
+(function () {
+  // Title to URL slug. Keep in step with slugify() in the comment above (for _build.py).
+  function slugify(title) {
+    return title.normalize('NFKD').replace(/[^\x00-\x7f]/g, '')
+      .toLowerCase().replace(/['’]/g, '').replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  var products = JSON.parse(document.getElementById('products').textContent).map(function (r) {
+    return { id: r[0], title: r[1], industry: r[2], cats: r[3] || [], slug: slugify(r[1]) };
+  });
+  var ALL = 'All intel';
+  var state = { view: 'collections', industry: ALL, query: '' };
+
+  var $collections = document.getElementById('collections');
+  var $grid = document.getElementById('grid');
+  var $chips = document.getElementById('chips');
+  var $empty = document.getElementById('empty');
+  var $search = document.getElementById('search');
+  var viewButtons = document.querySelectorAll('.toggle button');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function card(p) {
+    var a = el('a', 'card');
+    a.href = '/shop/' + p.slug + '/';
+    a.dataset.industry = p.industry;
+    a.dataset.title = p.title.toLowerCase();
+    var shot = el('span', 'shot');
+    var img = el('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 600; img.height = 800;
+    img.alt = '';
+    img.src = 'https://picsum.photos/seed/kobe-' + encodeURIComponent(p.id) + '/600/800';
+    shot.appendChild(img);
+    shot.appendChild(el('span', 'view', 'View intel'));
+    a.appendChild(shot);
+    a.appendChild(el('span', 'card-title', p.title));
+    a.appendChild(el('span', 'card-sub', p.cats.length ? p.cats.join(' · ') : p.industry));
+    return a;
+  }
+
+  // Distinct industries, A to Z
+  var byIndustry = {};
+  products.forEach(function (p) { (byIndustry[p.industry] = byIndustry[p.industry] || []).push(p); });
+  var industries = Object.keys(byIndustry).sort(function (a, b) { return a.localeCompare(b); });
+
+  // Chips
+  [ALL].concat(industries).forEach(function (name) {
+    var b = el('button', 'chip', name);
+    b.type = 'button';
+    b.dataset.industry = name;
+    b.setAttribute('aria-pressed', String(name === ALL));
+    $chips.appendChild(b);
+  });
+
+  // Collections: one sideways row per industry
+  var sections = industries.map(function (name) {
+    var list = byIndustry[name];
+    var section = el('section', 'collection');
+    section.dataset.industry = name;
+    var head = el('div', 'collection-head');
+    var titles = el('div');
+    titles.appendChild(el('h2', null, name));
+    var sub = el('p', 'collection-sub');
+    titles.appendChild(sub);
+    var arrows = el('div', 'arrows');
+    var prev = el('button', 'arrow', '←');
+    var next = el('button', 'arrow', '→');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Scroll ' + name + ' left');
+    next.setAttribute('aria-label', 'Scroll ' + name + ' right');
+    arrows.appendChild(prev); arrows.appendChild(next);
+    head.appendChild(titles); head.appendChild(arrows);
+    var row = el('div', 'row');
+    list.forEach(function (p) { row.appendChild(card(p)); });
+    section.appendChild(head); section.appendChild(row);
+    $collections.appendChild(section);
+
+    function step(dir) {
+      var first = row.querySelector('.card:not([hidden])');
+      var gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      var one = first ? first.getBoundingClientRect().width + gap : row.clientWidth;
+      var count = Math.max(1, Math.floor((row.clientWidth + gap) / one));
+      row.scrollBy({ left: dir * one * count, behavior: 'smooth' });
+    }
+    function sync() {
+      var max = row.scrollWidth - row.clientWidth;
+      prev.disabled = row.scrollLeft <= 1;
+      next.disabled = row.scrollLeft >= max - 1;
+    }
+    prev.addEventListener('click', function () { step(-1); });
+    next.addEventListener('click', function () { step(1); });
+    row.addEventListener('scroll', sync, { passive: true });
+    return { name: name, total: list.length, el: section, row: row, sub: sub, sync: sync };
+  });
+
+  // Explore all: every card in one grid
+  products.forEach(function (p) { $grid.appendChild(card(p)); });
+
+  function matches(c) {
+    return (state.industry === ALL || c.dataset.industry === state.industry) &&
+           (!state.query || c.dataset.title.indexOf(state.query) !== -1);
+  }
+
+  function plural(n) { return n + (n === 1 ? ' workflow' : ' workflows'); }
+
+  function apply() {
+    var shown = 0;
+    var collections = state.view === 'collections';
+    $collections.hidden = !collections;
+
+    if (collections) {
+      sections.forEach(function (s) {
+        var n = 0;
+        Array.prototype.forEach.call(s.row.children, function (c) {
+          var ok = matches(c);
+          c.hidden = !ok;
+          if (ok) n++;
+        });
+        s.el.hidden = n === 0;
+        s.sub.textContent = n === s.total
+          ? plural(n) + ' ready to make yours.'
+          : n + ' of ' + plural(s.total) + ' match your search.';
+        shown += n;
+        s.row.scrollLeft = 0;
+        s.sync();
+      });
+    } else {
+      Array.prototype.forEach.call($grid.children, function (c) {
+        var ok = matches(c);
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+    }
+
+    $grid.hidden = collections || shown === 0;
+    $empty.hidden = shown !== 0;
+    if (shown === 0) {
+      $empty.textContent = 'No intel matches' +
+        (state.query ? ' “' + $search.value.trim() + '”' : '') +
+        (state.industry !== ALL ? ' in ' + state.industry : '') + '. Try another word or industry.';
+    }
+  }
+
+  $chips.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    state.industry = b.dataset.industry;
+    Array.prototype.forEach.call($chips.children, function (c) {
+      c.setAttribute('aria-pressed', String(c === b));
+    });
+    apply();
+  });
+
+  Array.prototype.forEach.call(viewButtons, function (b) {
+    b.addEventListener('click', function () {
+      state.view = b.dataset.view;
+      Array.prototype.forEach.call(viewButtons, function (o) {
+        o.setAttribute('aria-pressed', String(o === b));
+      });
+      apply();
+    });
+  });
+
+  $search.addEventListener('input', function () {
+    state.query = $search.value.trim().toLowerCase();
+    apply();
+  });
+
+  window.addEventListener('resize', function () { sections.forEach(function (s) { s.sync(); }); });
+  apply();
+})();
+</script>
+</body>
+</html>
