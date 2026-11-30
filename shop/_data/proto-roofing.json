@@ -1,0 +1,18 @@
+{
+  "id": "19381",
+  "eyebrow": "WHAT WE OFFER",
+  "shortTitle": "Qualify Roofing Leads",
+  "pitch": "Every new roofing lead gets scored in seconds. The hot ones get a friendly WhatsApp message and a booking link before your competitors even call back.",
+  "card": { "name": "Built for you", "sub": "Set up and running on your accounts", "price": "$14.99" },
+  "steps": [
+    { "text": "New lead comes in", "icon": null },
+    { "text": "Saved to your sheet, repeats skipped", "icon": "icons/google-sheets.svg" },
+    { "text": "AI scores how ready they are to buy", "icon": "icons/google-gemini.svg" },
+    { "text": "Hot leads ping your team", "icon": "icons/slack.svg" },
+    { "text": "Good leads get a WhatsApp hello and a booking link", "icon": "icons/whatsapp.svg" }
+  ],
+  "moreLabel": "MORE IN SPECIALTY TRADES",
+  "moreIds": ["19655", "15104", "15777", "20429", "21642", "20430"],
+  "button": "Get this built",
+  "note": "Checkout is not available yet."
+}

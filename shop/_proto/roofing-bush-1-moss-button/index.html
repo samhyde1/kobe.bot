@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Qualify Roofing Leads · Kobe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  PROTOTYPE product page. Content is copied by hand from
+  shop/_data/proto-roofing.json (id 19381) and, for the "more" cards,
+  shop/_data/products.json. Links use the slugify() rule from shop/index.html.
+-->
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --ink: #0b0d12;
+    --body: #4b5563;
+    --muted: #8a8f98;
+    --line: #e2e4e9;
+    --card: #fafafb;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 52px 72px;
+  }
+
+  .back {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+  .back:hover { color: var(--ink); }
+
+  /* ---------- top: How it works (left) + hero and price card (right) ---------- */
+  .top {
+    display: grid;
+    grid-template-columns: minmax(250px, 27%) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 44px;
+    margin-top: 56px;
+  }
+  .hero  { grid-column: 2; grid-row: 1; }
+  .how   { grid-column: 1; grid-row: 1 / span 2; }
+  .price { grid-column: 2; grid-row: 2; }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 26px 0 0;
+    font-size: clamp(44px, 6.3vw, 76px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.055em;
+  }
+  .pitch {
+    margin: 30px 0 0;
+    padding-left: 40px;
+    max-width: 640px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--body);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .price {
+    margin-top: 48px;
+    padding: 28px 30px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .price-name {
+    margin: 0;
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+  }
+  .price-sub {
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .price-amount {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+
+  /* ---------- How it works ---------- */
+  .how { padding: 26px 24px 28px; }
+  .label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .steps {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: 26px;
+  }
+  .step:last-child { padding-bottom: 0; }
+  /* the thin line joining one tile to the next */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 19.5px;
+    top: 40px;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .tile {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    box-shadow: 0 1px 2px rgba(11, 13, 18, 0.05);
+  }
+  .tile img, .tile svg { width: 22px; height: 22px; display: block; }
+  .tile svg { color: #6b7280; }
+  .step-num {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    line-height: 1;
+    padding-top: 4px;
+  }
+  .step-text {
+    display: block;
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.38;
+    letter-spacing: -0.005em;
+  }
+
+  /* ---------- More row ---------- */
+  .more { margin-top: 38px; }
+  .more .label span {
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .row {
+    display: flex;
+    gap: 13px;
+    margin-top: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .row::-webkit-scrollbar { display: none; }
+  .tilecard {
+    flex: 0 0 clamp(128px, 18.2%, 196px);
+    scroll-snap-align: start;
+  }
+  .tilecard img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 9;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #e5e7eb;
+  }
+  .tilecard span {
+    display: block;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .tilecard:hover img { filter: brightness(0.94); }
+
+  /* ---------- Button + note ---------- */
+  .cta {
+    display: block;
+    width: 100%;
+    margin-top: 40px;
+    padding: 19px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .note {
+    margin: 16px 0 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* ---------- Phones: one column ---------- */
+  @media (max-width: 760px) {
+    .page { padding: 16px 20px 56px; }
+    .top { display: block; margin-top: 36px; }
+    .pitch { padding-left: 0; font-size: 17px; margin-top: 22px; }
+    h1 { margin-top: 20px; }
+    .how { margin-top: 32px; }
+    .price { margin-top: 16px; padding: 22px 22px 24px; }
+    .price-name { font-size: 26px; }
+    .price-amount { font-size: 32px; }
+    .tilecard { flex-basis: 38%; }
+  }
+
+.cta{background:url(/shop/textures/moss.jpg) center/cover;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 6px 18px rgba(40,70,20,.25)}
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="back" href="/shop/">← Back to Intel</a>
+
+  <div class="top">
+    <header class="hero">
+      <p class="eyebrow">What we offer</p>
+      <h1>Qualify Roofing Leads</h1>
+      <p class="pitch">Every new roofing lead gets scored in seconds. The hot ones get a friendly WhatsApp message and a booking link before your competitors even call back.</p>
+    </header>
+
+    <section class="how panel" aria-labelledby="how-label">
+      <h2 class="label" id="how-label">How it works</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 13.5 6 5.5h12l2.5 8v4a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-4Z"/>
+              <path d="M3.5 13.5H8.5a3.5 3.5 0 0 0 7 0h5"/>
+            </svg>
+          </span>
+          <span><span class="step-num">01</span><span class="step-text">New lead comes in</span></span>
+        </li>
+        <li class="step">
+          <span class="tile"><img src="/shop/icons/google-sheets.svg" alt="Google Sheets"></span>
+          <span><span class="step-num">02</span><span class="step-text">Saved to your sheet, repeats skipped</span></span>
+        </li>
+        <li class="step">
+          <span class="tile"><img src="/shop/icons/google-gemini.svg" alt="Google Gemini"></span>
+          <span><span class="step-num">03</span><span class="step-text">AI scores how ready they are to buy</span></span>
+        </li>
+        <li class="step">
+          <span class="tile"><img src="/shop/icons/slack.svg" alt="Slack"></span>
+          <span><span class="step-num">04</span><span class="step-text">Hot leads ping your team</span></span>
+        </li>
+        <li class="step">
+          <span class="tile"><img src="/shop/icons/whatsapp.svg" alt="WhatsApp"></span>
+          <span><span class="step-num">05</span><span class="step-text">Good leads get a WhatsApp hello and a booking link</span></span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="price panel">
+      <div>
+        <p class="price-name">Built for you</p>
+        <p class="price-sub">Set up and running on your accounts</p>
+      </div>
+      <div class="price-amount">$14.99</div>
+    </section>
+  </div>
+
+  <section class="more">
+    <h2 class="label">More in Specialty Trades <span>— Tap to view</span></h2>
+    <div class="row">
+      <a class="tilecard" href="/shop/generate-angi-roofing-contractor-leads-with-apify-serpapi-hunter-and-google-sheets/">
+        <img src="/shop/photos/r1.jpg" alt="" loading="lazy"><span>Angi Roofing Leads</span>
+      </a>
+      <a class="tilecard" href="/shop/triage-hvac-issues-and-ai-diagnosis-with-gemini-vision-gohighlevel-and-whatsapp/">
+        <img src="/shop/photos/r2.jpg" alt="" loading="lazy"><span>HVAC Issue Triage</span>
+      </a>
+      <a class="tilecard" href="/shop/book-hvac-service-appointments-via-whatsapp-with-gohighlevel-and-gemini/">
+        <img src="/shop/photos/r3.jpg" alt="" loading="lazy"><span>HVAC Appointment Booking</span>
+      </a>
+      <a class="tilecard" href="/shop/generate-pool-service-visit-reports-with-google-sheets-gemini-gmail-slack-and-telegram/">
+        <img src="/shop/photos/r4.jpg" alt="" loading="lazy"><span>Pool Visit Reports</span>
+      </a>
+      <a class="tilecard" href="/shop/diagnose-solar-production-losses-with-solaredge-open-meteo-gemini-postgres-jira-and-slack/">
+        <img src="/shop/photos/r5.jpg" alt="" loading="lazy"><span>Solar Loss Diagnosis</span>
+      </a>
+      <a class="tilecard" href="/shop/triage-irrigation-incidents-with-google-gemini-open-meteo-and-slack-alerts/">
+        <img src="/shop/photos/r6.jpg" alt="" loading="lazy"><span>Irrigation Incident Triage</span>
+      </a>
+    </div>
+  </section>
+
+  <button class="cta" type="button">Add to cart</button>
+  <p class="note">Checkout is not available yet.</p>
+</main>
+</body>
+</html>

@@ -388,6 +388,7 @@
     return n;
   }
 
+  var photoN = 0;
   function card(p) {
     var a = el('a', 'card');
     a.href = '/shop/' + p.slug + '/';
@@ -399,7 +400,7 @@
     img.decoding = 'async';
     img.width = 600; img.height = 800;
     img.alt = '';
-    img.src = 'https://picsum.photos/seed/kobe-' + encodeURIComponent(p.id) + '/600/800';
+    img.src = '/shop/photos/t' + String((photoN++ % 36) + 1).padStart(2,'0') + '.jpg';
     shot.appendChild(img);
     shot.appendChild(el('span', 'view', 'View intel'));
     a.appendChild(shot);
